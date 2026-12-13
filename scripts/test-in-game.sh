@@ -2,6 +2,7 @@
 # Runs Gleaner's in-game tests (Tests/InGame) in a copy of the game, and prints the results.
 #
 #   scripts/test-in-game.sh
+#   scripts/test-in-game.sh --preview   # sets up the Workshop preview scene and takes its screenshots
 #
 # The tests never touch the player's game, so it can keep running while they do:
 # - The game itself is a copy in .test-game/ in this repository, made from the installed game the
@@ -27,6 +28,14 @@ data_folder="$repository/.test-data"
 results="$data_folder/GleanerTestResults.txt"
 game_log="$data_folder/Home/Library/Application Support/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"
 timeout_seconds="${GLEANER_TEST_TIMEOUT:-600}"
+scene=()
+screen_width=1280
+screen_height=800
+if [ "${1:-}" = "--preview" ]; then
+  scene=(-gleanerpreview)
+  screen_width=1920
+  screen_height=1080
+fi
 
 if [ ! -x "$installed_app/Contents/MacOS/RimWorld" ]; then
   echo "error: RimWorld not found at $installed_app; set RIMWORLD_APP." >&2
@@ -128,8 +137,9 @@ cat > "$data_folder/Config/Prefs.xml" << XML
   <volumeAmbient>0</volumeAmbient>
   <runInBackground>True</runInBackground>
   <fullscreen>False</fullscreen>
-  <screenWidth>1280</screenWidth>
-  <screenHeight>800</screenHeight>
+  <screenWidth>$screen_width</screenWidth>
+  <screenHeight>$screen_height</screenHeight>
+  <uiScale>1</uiScale>
   <adaptiveTrainingEnabled>False</adaptiveTrainingEnabled>
 </PrefsData>
 XML
@@ -139,7 +149,7 @@ echo "Running the tests in RimWorld $(cat "$game_folder/Version.txt" 2> /dev/nul
 # home of its own inside the data folder. The player's own Player.log is then left alone.
 mkdir -p "$data_folder/Home"
 HOME="$data_folder/Home" "$game_app/Contents/MacOS/RimWorld" -savedatafolder="$data_folder" -quicktest \
-  -"gleanertests=$repository" > "$data_folder/console.log" 2>&1 &
+  -"gleanertests=$repository" ${scene[@]+"${scene[@]}"} > "$data_folder/console.log" 2>&1 &
 game=$!
 
 waited=0

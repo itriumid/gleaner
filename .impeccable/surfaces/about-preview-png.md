@@ -1,24 +1,27 @@
 ---
-version: 1
+version: 2
 slug: 'about-preview-png'
 primary_target: 'About/Preview.png'
-related_targets: ['Art/preview.html', 'scripts/render-preview.sh']
+related_targets: ['Tests/InGame/Source/PreviewScene.cs', 'scripts/test-in-game.sh']
 ---
 
 # Steam Workshop preview image (About/Preview.png)
 
-Scope: one raster, 1280 by 720, shown on the Workshop item page, in Workshop search results at
-thumbnail size, and in the game's own mod list. Mode: Persuade. Visual authority: itrium.id's
-Rhodonite world (the website repository's DESIGN.md) and its /mods/gleaner page. Product
-authority: the website repository's PRODUCT.md (Itrium's free things, and their audience). Constraints:
-Ludeon's license (no game art, logos or interface; "RimWorld" never as a title), original artwork.
-The owner chose the composition from three ("The rot ruler") on 2026-12-13.
+Scope: one raster, 1280 by 720 and under Steam's 1 MB limit, shown on the Workshop item page, in
+Workshop search results at thumbnail size, and in the game's own mod list.
 
-## Direction contract
+## Direction (2026-12-13, replaces "The rot ruler")
 
-THESIS: The name, said large, over the one idea the mod owns: a carcass's life has a clock, and Gleaner steps in early. It refuses the usual mod thumbnail (game screenshot, logo badge, feature collage).
-OWN-WORLD: Graphite field, off-white type, one pastel pink for the tagline and Gleaner's stop (a solid pink stop notched out of the line), Plus Jakarta Sans at 800/700/600, the website's rot ruler as a hairline with dots.
-STORY: This is Gleaner, for carcasses and corpses; it notices them before they rot; the line shows where in a carcass's life it acts.
-FIRST VIEWPORT: "Gleaner" at 176px top-left on a 104px margin, the subtitle at 56px, the pink tagline at 34px; the ruler across the full width 84px from the bottom, four stops, Gleaner's the large solid pink dot, the middle labels centered under their dots, "It would rot" at the far end.
-FORM: seed: none (pinned) "The rot ruler (Recommended)", chosen by the owner from three compositions.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+A screenshot the game takes of itself, not a drawing. RimWorld players called the designed preview
+"AI slop" and asked for real gallery images; the owner chose a game screenshot instead.
+
+- `scripts/test-in-game.sh --preview` builds the scenes in the test copy of the game (a temperate
+  forest map; rerun until the map comes up temperate) and saves the screenshots in
+  `.test-data/Screenshots`. Keep the game window uncovered while it runs: macOS doesn't draw a
+  covered window, and nothing is saved.
+- The preview is the hauling scene with Gleaner's alert list open (`gleaner-1-haul-*-list.png`),
+  cropped from x 560, 1360 by 765, scaled to 1280 by 720, and stored with 6 bits per color channel
+  so it stays under 1 MB.
+- No overlay, title or frame: the Workshop shows the name under the thumbnail.
+- The predator and aftermath scenes are extra Workshop images, added by hand on the item page; the
+  upload script sends only this preview.
