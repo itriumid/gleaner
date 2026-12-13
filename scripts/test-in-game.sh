@@ -1,46 +1,63 @@
 #!/usr/bin/env bash
-# Runs Gleaner's in-game tests (Tests/InGame) in the installed game, and prints the results.
+# Runs Gleaner's in-game tests (Tests/InGame) in a copy of the game, and prints the results.
 #
 #   scripts/test-in-game.sh
 #
-# The game runs with its own data folder (.test-data/ in this repository), so it never touches the
-# player's saves, settings or mod list. Its log still goes to the usual place (Player.log, with the
-# player's previous log kept as Player-prev.log). Only Core, the installed expansions, Gleaner and the test
-# runner are active there. The game opens a window for a minute or two, starts a quick test map,
-# runs the tests, writes .test-data/GleanerTestResults.txt and quits.
+# The tests never touch the player's game, so it can keep running while they do:
+# - The game itself is a copy in .test-game/ in this repository, made from the installed game the
+#   first time and again whenever the installed game's version changes. Its Mods folder is its own.
+# - Its data folder is .test-data/, made fresh each run, so the player's saves, settings and mod
+#   list are never read or written. Only Core, the installed expansions, Gleaner and the test
+#   runner are active.
+# - Its log is .test-data/Player.log, so the player's own Player.log is left alone.
+# The test game opens a small window for a minute or two, starts a quick test map, runs the tests,
+# writes .test-data/GleanerTestResults.txt and quits.
 #
-# Needs RimWorld 1.7 and the .NET SDK. The game is looked for in Steam's default macOS location;
-# set RIMWORLD_APP to the RimWorld.app elsewhere. Exits non-zero when a test fails.
+# Needs RimWorld 1.7 and the .NET SDK. The installed game is looked for in Steam's default macOS
+# location; set RIMWORLD_APP to the RimWorld.app elsewhere. Exits non-zero when a test fails.
 set -euo pipefail
 
 repository="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-game_app="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app}"
-game_folder="$(dirname "$game_app")"
+installed_app="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app}"
+installed_folder="$(dirname "$installed_app")"
+game_folder="$repository/.test-game"
+game_app="$game_folder/$(basename "$installed_app")"
 mods_folder="$game_folder/Mods"
 data_folder="$repository/.test-data"
 results="$data_folder/GleanerTestResults.txt"
-game_log="$HOME/Library/Application Support/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"
+game_log="$data_folder/Home/Library/Application Support/Ludeon Studios/RimWorld by Ludeon Studios/Logs/Player.log"
 timeout_seconds="${GLEANER_TEST_TIMEOUT:-600}"
 
-if [ ! -x "$game_app/Contents/MacOS/RimWorld" ]; then
-  echo "error: RimWorld not found at $game_app; set RIMWORLD_APP." >&2
+if [ ! -x "$installed_app/Contents/MacOS/RimWorld" ]; then
+  echo "error: RimWorld not found at $installed_app; set RIMWORLD_APP." >&2
   exit 2
 fi
 
+# Only another test run is in the way: the player's own game is a different copy.
 # pgrep reads a pattern, so characters such as the brackets in "RimWorld (test)" are escaped.
 game_pattern=$(printf '%s' "$game_app/Contents/MacOS/RimWorld" | sed 's/[][\.*^$(){}?+|]/\\&/g')
 if pgrep -f "$game_pattern" > /dev/null; then
-  echo "error: RimWorld is already running; close it first." >&2
+  echo "error: another test run's game is still running." >&2
   exit 2
 fi
+
+# The copy is brought in line with the installed game on every run, so the tests never run on an
+# older game than the player's: Steam can update a game without changing its version number.
+# The first run copies about 1 GB; later runs compare file sizes and dates and copy only what
+# changed, which takes a second or two. Its Mods folder is left out: it holds only this script's links.
+mkdir -p "$game_folder"
+changed=$(rsync -a --delete --itemize-changes --exclude /Mods/ "$installed_folder/" "$game_folder/" | grep -c '^[<>c*]' || true)
+if [ "$changed" -gt 0 ]; then
+  echo "Brought the test copy of the game up to date: $changed files ($(cat "$game_folder/Version.txt" 2> /dev/null || echo "unknown version"))"
+fi
+mkdir -p "$mods_folder"
 
 export DOTNET_ROOT="${DOTNET_ROOT:-/opt/homebrew/opt/dotnet/libexec}"
 echo "Building"
 dotnet build "$repository/Source/Gleaner.csproj" -c Release -nologo -v quiet
 dotnet build "$repository/Tests/InGame/Gleaner.Tests.InGame.csproj" -c Release -nologo -v quiet
 
-# The game only finds mods in its own Mods folder. Gleaner may already be linked there for
-# development; the test runner is linked only for the length of the run.
+# The game only finds mods in its own Mods folder: the copy's, linked only for the length of the run.
 cleanup=()
 link_mod() {
   local name=$1 target=$2
@@ -109,11 +126,17 @@ cat > "$data_folder/Config/Prefs.xml" << XML
   <volumeMusic>0</volumeMusic>
   <volumeAmbient>0</volumeAmbient>
   <runInBackground>True</runInBackground>
+  <fullscreen>False</fullscreen>
+  <screenWidth>960</screenWidth>
+  <screenHeight>540</screenHeight>
 </PrefsData>
 XML
 
-echo "Running the tests in RimWorld (a game window opens; it closes by itself)"
-"$game_app/Contents/MacOS/RimWorld" -savedatafolder="$data_folder" -quicktest \
+echo "Running the tests in RimWorld $(cat "$game_folder/Version.txt" 2> /dev/null) (a small window opens; it closes by itself)"
+# The game writes its log under the home folder, whatever the data folder, so the test game gets a
+# home of its own inside the data folder. The player's own Player.log is then left alone.
+mkdir -p "$data_folder/Home"
+HOME="$data_folder/Home" "$game_app/Contents/MacOS/RimWorld" -savedatafolder="$data_folder" -quicktest \
   -"gleanertests=$repository" > "$data_folder/console.log" 2>&1 &
 game=$!
 

@@ -52,15 +52,17 @@ The result goes to `1.7/Assemblies/Gleaner.dll`.
 
 ## Testing
 
-The in-game tests run in the installed game (macOS, Steam install) with a separate data folder,
-so they never touch your saves, settings or mod list:
+The in-game tests run in a copy of the installed game (macOS, Steam install), kept in
+`.test-game/` and brought up to date with the installed game on every run. It has its own mods
+folder, data folder and log, so it never touches your saves, settings, mod list or log, and your
+own game can keep running meanwhile:
 
 ```bash
 scripts/test-in-game.sh
 ```
 
-A game window opens on a quick test map, the tests run there, and the game quits and prints the
-results. They need the game, so they don't run in continuous integration.
+A small game window opens on a quick test map, the tests run there, and the game quits and prints
+the results. The first run copies about 1 GB. They need the game, so they don't run in continuous integration.
 
 To try it, link or copy this folder into the game's `Mods` folder and enable Gleaner in the mod
 list.

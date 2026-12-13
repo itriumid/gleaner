@@ -88,11 +88,12 @@ design, settings and their costs are in `DESIGN.md`; read it before changing beh
   `Krafs.Rimworld.Ref` reference assemblies, so the game needn't be installed; keep that package's
   version in step with the game. Homebrew's .NET needs
   `DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec`.
-- **Test:** `scripts/test-in-game.sh` runs the in-game tests (`Tests/InGame`) in the installed
-  game with its own data folder (`.test-data/`), never the owner's saves, settings or mod list, and
-  prints the results; run it after any change to behavior and add tests with new behavior. The game
-  must be closed first. With development mode on, the Debug actions menu has a Gleaner category
-  for checking a running game by hand.
+- **Test:** `scripts/test-in-game.sh` runs the in-game tests (`Tests/InGame`) in a copy of the
+  installed game (`.test-game/`, synced with the installed game on every run, so never an older
+  version) with its own mods folder, data folder and log (`.test-data/`), never the owner's saves,
+  settings, mod list or log, and prints the results; run it after any change to behavior and add
+  tests with new behavior. The owner's own game may be running meanwhile. With development mode
+  on, the Debug actions menu has a Gleaner category for checking a running game by hand.
 - **Performance comes first.** No map scans, no per-frame work, no timers where a game event or
   the corpse's own rare tick will do. State what any new work costs.
 - **No Harmony patches.** Use the game's extension points (components, map components, alerts,

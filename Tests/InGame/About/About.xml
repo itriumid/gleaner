@@ -10,6 +10,7 @@
 		<li>
 			<packageId>itrium.gleaner</packageId>
 			<displayName>Gleaner: Carcasses &amp; Corpses</displayName>
+			<downloadUrl>https://github.com/itriumid/gleaner</downloadUrl>
 		</li>
 	</modDependencies>
 	<loadAfter>
