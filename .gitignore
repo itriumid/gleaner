@@ -1,0 +1,11 @@
+.handbook
+.DS_Store
+
+# Build output. Release zips are built from a clean checkout.
+Source/bin/
+Source/obj/
+1.7/Assemblies/
+
+# The game's own files are never committed or shipped (RimWorld license).
+Assembly-CSharp.dll
+UnityStubs.dll
