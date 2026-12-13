@@ -4,6 +4,11 @@ name: Steam Workshop
 # with the release notes as the change note. Uploading the release's own file, not a fresh build,
 # means the Workshop gets exactly what GitHub offers.
 #
+# The Workshop description is set on every upload: the description in the release's About.xml,
+# with the lines in .github/workshop-links.txt at the release's tag above Ludeon's notice. Those links are for the
+# Workshop page only; the mod itself carries no links to our own pages. Edits made to the
+# description on Steam are replaced by the next upload, so change these two files instead.
+#
 # Run it manually (Actions → Steam Workshop → Run workflow) to upload an earlier release again.
 # That is a real upload, not a dry run.
 #
@@ -57,7 +62,26 @@ jobs:
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Gleaner.zip
           unzip -q Gleaner.zip
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > notes.txt
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/workshop-links.txt?ref=$TAG" \
+            -H "Accept: application/vnd.github.raw" > links.txt
           echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      # About.xml's description, with its XML escapes undone, and the Workshop-only links above
+      # Ludeon's notice.
+      - name: Write the Workshop description
+        run: |
+          python3 -I - "$RUNNER_TEMP/Gleaner/About/About.xml" "$RUNNER_TEMP/links.txt" > "$RUNNER_TEMP/description.txt" <<'PYTHON'
+          import sys
+          import xml.etree.ElementTree as ElementTree
+          description = ElementTree.parse(sys.argv[1]).getroot().findtext("description", "").strip()
+          if not description:
+              sys.exit("About.xml has no description")
+          links = open(sys.argv[2], encoding="utf-8").read().strip()
+          # Ludeon's notice stays the last paragraph; the links go just above it.
+          paragraphs = description.split("\n\n")
+          notice = [paragraphs.pop()] if paragraphs[-1].startswith("Portions of the materials") else []
+          print("\n\n".join(paragraphs + ([links] if links else []) + notice))
+          PYTHON
 
       - name: Find the Workshop item
         run: |
@@ -99,7 +123,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/steamcmd/config"
           base64 --decode <<< "$STEAM_CONFIG_VDF" > "$RUNNER_TEMP/steamcmd/config/config.vdf"
 
-      # Only the files and the change note are sent. Leaving out the title, description, preview
+      # The files, the description and the change note are sent. Leaving out the title, preview
       # and visibility keeps whatever is set on the Workshop page itself.
       - name: Upload
         env:
@@ -107,12 +131,14 @@ jobs:
         run: |
           escape() { sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
           note=$(printf 'Gleaner %s\n\n%s' "$TAG" "$(cat "$RUNNER_TEMP/notes.txt")" | escape)
+          description=$(escape < "$RUNNER_TEMP/description.txt")
           cat > "$RUNNER_TEMP/item.vdf" <<VDF
           "workshopitem"
           {
             "appid" "294100"
             "publishedfileid" "$WORKSHOP_ID"
             "contentfolder" "$RUNNER_TEMP/Gleaner"
+            "description" "$description"
             "changenote" "$note"
           }
           VDF
