@@ -17,7 +17,7 @@ costs. [`DESIGN.md`](DESIGN.md) describes all of it.
 
 ## Installing
 
-Subscribe on the Steam Workshop, or download `Gleaner.zip` from the
+Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855553297), or download `Gleaner.zip` from the
 [latest release](https://github.com/itriumid/gleaner/releases/latest/download/Gleaner.zip) and
 put its `Gleaner` folder in the game's `Mods` folder. Load order doesn't matter, and it can be added
 to or removed from a running save: it writes nothing into saves.
@@ -37,6 +37,16 @@ no dates: a version is out when it's done and tested.
 Found a bug, have an idea, or wondering whether it works with another mod? Post in the RimWorld Mods forums on [our Discord](https://discord.gg/ARpBjrD77C), tagged Gleaner, or open an
 [issue](https://github.com/itriumid/gleaner/issues). For a bug, the game version, your mod list
 and a log help most. Everything else we make for free is at [itrium.id](https://itrium.id).
+
+## Links
+
+- [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855553297)
+- [Releases](https://github.com/itriumid/gleaner/releases), with `Gleaner.zip` for any copy of
+  the game
+- [Gleaner on itrium.id](https://itrium.id/mods/gleaner)
+- [Discord](https://discord.gg/ARpBjrD77C), the RimWorld Mods forums
+- [Bug reports and ideas](https://github.com/itriumid/gleaner/issues)
+- [Roadmap](https://github.com/itriumid/gleaner/milestones)
 
 ## Building
 
