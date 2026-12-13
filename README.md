@@ -18,7 +18,15 @@ costs.
 
 Subscribe on the Steam Workshop, or download `Gleaner.zip` from the
 [latest release](https://github.com/itriumid/gleaner/releases/latest/download/Gleaner.zip) and
-put its `Gleaner` folder in the game's `Mods` folder. Load order doesn't matter.
+put its `Gleaner` folder in the game's `Mods` folder. Load order doesn't matter, and it can be added
+to or removed from a running save: it writes nothing into saves.
+
+## Help and feedback
+
+Found a bug, have an idea, or wondering whether it works with another mod? Post in the `gleaner`
+forum on [our Discord](https://discord.gg/ARpBjrD77C), or open an
+[issue](https://github.com/itriumid/gleaner/issues). For a bug, the game version, your mod list
+and a log help most. Everything else we make for free is at [itrium.id](https://itrium.id).
 
 ## Building
 
