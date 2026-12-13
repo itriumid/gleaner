@@ -35,7 +35,7 @@ Three stages, and each one only runs when there is something to do.
 2. **Decide.** The game places a new corpse _before_ it forbids it, so we cannot decide at the moment it appears. Instead we decide on the corpse's next rare tick: the game already ticks every corpse every 250 ticks (about 4 seconds at normal speed) to rot it, and our component rides along on that tick. Each carcass runs through the filters cheapest first, stopping at the first one that rejects it. Carcasses held back by a check that can change (a predator still eating, a hostile nearby) are checked again on a later rare tick, and every tracked carcass caches its time until rot on the same tick, so nothing else has to calculate it.
 3. **Show.** The alert, messages and letters read the list we already keep. None of them searches for anything.
 
-The component carries no saved data, so removing the mod from a running save is harmless.
+Nothing of ours is written into a save, so the mod can be added to or removed from a running game without errors. The game writes every map and game component into the save by class name and logs an error for each one it can no longer find, so the list of carcasses is kept beside each map instead of in a map component; it is rebuilt as corpses spawn when a save loads. The in-game tests check that a save holds no trace of Gleaner. Anything we want to keep across saves later (such as the count in feature 7) has to respect this, or knowingly give it up.
 
 ### Work done during play
 
@@ -197,7 +197,7 @@ thrumbo horn.
 
 ### 7. Carcasses lost to rot (off by default)
 
-A count such as "Lost to rot this year: 3", in the alert tooltip. It measures the problem we care about and shows whether the settings work. We know it reliably, because we see a carcass on our list turn rotten. Cost: free, a counter.
+A count such as "Lost to rot this year: 3", in the alert tooltip. It measures the problem we care about and shows whether the settings work. We know it reliably, because we see a carcass on our list turn rotten. Cost: free, a counter. Open: keeping the count across saves would need a saved component, which breaks clean removal (see "How it works"); a count since the game was loaded needs none.
 
 We considered "meat recovered" and dropped it: we can tell that a carcass left the map, not whether it was butchered, eaten or burned, so the number would be a guess without a patch. Waste is waste regardless of the amount.
 

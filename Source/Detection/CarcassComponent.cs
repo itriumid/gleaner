@@ -5,13 +5,17 @@ namespace Itrium.Gleaner.Detection
 {
     /// <summary>
     /// Rides along on a corpse and tells its map's <see cref="CarcassTracker"/> when the corpse
-    /// appears and leaves. It saves nothing, so removing the mod from a running save is harmless:
-    /// after loading, every corpse spawns again and registers itself.
+    /// appears and leaves. Neither saves anything, so a save holds no trace of the mod: it can be
+    /// added to or removed from a running save, and after loading every corpse spawns again and
+    /// registers itself.
     /// </summary>
     public class CarcassComponent : ThingComp
     {
         /// <summary>Position in the tracker's list, or -1 when not tracked. Owned by the tracker.</summary>
         internal int trackedIndex = -1;
+
+        /// <summary>The tracker listing this carcass, or null when not tracked. Owned by the tracker.</summary>
+        internal CarcassTracker tracker;
 
         private CompRottable rottable;
 
@@ -37,13 +41,13 @@ namespace Itrium.Gleaner.Detection
                 return;
             }
 
-            parent.Map.GetComponent<CarcassTracker>()?.Register(this);
+            CarcassTracker.For(parent.Map).Register(this);
         }
 
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
             base.PostDeSpawn(map, mode);
-            map.GetComponent<CarcassTracker>()?.Unregister(this);
+            tracker?.Unregister(this);
         }
 
         /// <summary>
@@ -60,7 +64,7 @@ namespace Itrium.Gleaner.Detection
 
             if (rottable != null && rottable.Stage != RotStage.Fresh)
             {
-                parent.Map?.GetComponent<CarcassTracker>()?.Unregister(this);
+                tracker.Unregister(this);
                 return;
             }
 

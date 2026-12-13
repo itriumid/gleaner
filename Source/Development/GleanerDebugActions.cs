@@ -16,12 +16,7 @@ namespace Itrium.Gleaner.Development
         public static void ListTrackedCarcasses()
         {
             Map map = Find.CurrentMap;
-            CarcassTracker tracker = map.GetComponent<CarcassTracker>();
-            if (tracker == null)
-            {
-                Log.Error("[Gleaner] This map has no carcass tracker.");
-                return;
-            }
+            CarcassTracker tracker = CarcassTracker.For(map);
 
             StringBuilder report = new StringBuilder();
             report.AppendLine($"[Gleaner] {tracker.TrackedCarcasses.Count} tracked carcasses on {map}:");
