@@ -14,6 +14,12 @@ costs.
 - Performance first: Gleaner reacts to corpses appearing and leaving, and never scans the map.
 - Free and open source, under the [MIT license](LICENSE).
 
+## Installing
+
+Subscribe on the Steam Workshop, or download `Gleaner.zip` from the
+[latest release](https://github.com/itriumid/gleaner/releases/latest/download/Gleaner.zip) and
+put its `Gleaner` folder in the game's `Mods` folder. Load order doesn't matter.
+
 ## Building
 
 Needs the .NET SDK 10 or later. The game doesn't have to be installed: the build compiles against
