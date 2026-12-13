@@ -96,8 +96,13 @@ design, settings and their costs are in `DESIGN.md`; read it before changing beh
   on, the Debug actions menu has a Gleaner category for checking a running game by hand.
 - **Performance comes first.** No map scans, no per-frame work, no timers where a game event or
   the corpse's own rare tick will do. State what any new work costs.
-- **No Harmony patches.** Use the game's extension points (components, map components, alerts,
-  mod settings). A patch needs the owner's agreement first.
+- **Harmony patches only where the game has no extension point,** and never on anything that runs
+  during play without the owner's agreement. Prefer the game's extension points (components, map
+  components, alerts, mod settings). Write patches as prefixes or postfixes; use a transpiler only
+  when a prefix or postfix genuinely can't do the job (the change sits mid-method and
+  reimplementing it is clearly worse), and say why in the commit and pull request. Today there is
+  one: a postfix on `DefGenerator.GenerateImpliedDefs_PreResolve`, which runs while the game loads.
+  Harmony is a required mod; `0Harmony.dll` is never shipped.
 - **Every setting explains itself** (at the bottom of the settings window, under the mouse):
   what it does, what triggers it, its cost, and what happens when it is off.
 - **Never commit or ship the game's assemblies** (`Assembly-CSharp.dll`, `UnityStubs.dll` and

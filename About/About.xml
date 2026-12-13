@@ -8,6 +8,17 @@
 	<supportedVersions>
 		<li>1.7</li>
 	</supportedVersions>
+	<modDependencies>
+		<li>
+			<packageId>brrainz.harmony</packageId>
+			<displayName>Harmony</displayName>
+			<steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+			<downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+		</li>
+	</modDependencies>
+	<loadAfter>
+		<li>brrainz.harmony</li>
+	</loadAfter>
 	<description>Carcasses rot because nobody notices them: a warg kills a deer at the edge of the map, a hunter gets drafted mid-haul, a manhunter pack leaves fifteen bodies behind. Gleaner notices for you.
 
 - Allows what the game forbids, once it's safe: within about 4 seconds, when the ground is explored, no hostiles are near, a colonist can reach it, and no predator is still eating.
@@ -15,7 +26,7 @@
 - You decide what counts: wild animals by default; your own animals, insects, humanlikes and other creatures each have a switch, with a minimum size and species to ignore.
 - Every setting explains itself: what it does, when it runs, what it costs, and what happens when it's off.
 
-Performance first: about a quarter of a microsecond per carcass, and no map scans. Load order doesn't matter, and nothing in your saves needs it, so it can be added to or removed from a running game.
+Performance first: about a quarter of a microsecond per carcass, and no map scans. Requires Harmony, for one patch that runs while the game loads and never during play. Nothing in your saves needs Gleaner, so it can be added to or removed from a running game.
 
 Free and open source (MIT). Next, in 0.2.0: optional messages, letters and a count of carcasses lost to rot (https://github.com/itriumid/gleaner/milestones).
 

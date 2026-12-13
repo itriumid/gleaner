@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using HarmonyLib;
 using Itrium.Gleaner.Detection;
 using RimWorld;
 using UnityEngine;
@@ -54,6 +55,12 @@ namespace Itrium.Gleaner.Settings
         public GleanerMod(ModContentPack content) : base(content)
         {
             settings = GetSettings<GleanerSettings>();
+
+            // The game creates mod classes before it reads any definitions, so the patch is in
+            // place before corpse types are generated. One postfix, run only while loading.
+            new Harmony(content.PackageId).Patch(
+                AccessTools.Method(typeof(DefGenerator), nameof(DefGenerator.GenerateImpliedDefs_PreResolve)),
+                postfix: new HarmonyMethod(typeof(CarcassComponentInstaller), nameof(CarcassComponentInstaller.AfterImpliedDefinitions)));
         }
 
         /// <summary>The live settings. Outside a loaded game (the in-game tests), a default set.</summary>
