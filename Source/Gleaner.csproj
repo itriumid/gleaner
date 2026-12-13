@@ -16,24 +16,13 @@
   </PropertyGroup>
 
   <!--
-    We compile against the game's own assemblies from a local install, and never copy them:
-    RimWorld's license forbids sharing them. Point RimWorldManagedPath at the folder holding
-    Assembly-CSharp.dll if the game lives somewhere else:
-      dotnet build -p:RimWorldManagedPath=/path/to/folder
+    We compile against reference assemblies: stand-ins with the game's types and members but no
+    game code, which Ludeon Studios allows for reference purposes. The game's own assemblies are
+    never copied or shared (RimWorld's license), and the build doesn't need the game installed.
+    Keep the version in step with the game's.
   -->
-  <PropertyGroup Condition="'$(RimWorldManagedPath)' == '' And $([MSBuild]::IsOSPlatform('OSX'))">
-    <RimWorldManagedPath>$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManagedPath>
-  </PropertyGroup>
-
   <ItemGroup>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>$(RimWorldManagedPath)/Assembly-CSharp.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityStubs">
-      <HintPath>$(RimWorldManagedPath)/UnityStubs.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" PrivateAssets="all" ExcludeAssets="runtime" />
   </ItemGroup>
 
 </Project>

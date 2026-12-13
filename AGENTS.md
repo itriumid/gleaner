@@ -84,9 +84,10 @@ Gleaner: Carcasses & Corpses (`itrium.gleaner`), a RimWorld 1.7 mod written in C
 design, settings and their costs are in `DESIGN.md`; read it before changing behavior.
 
 - **Build:** `dotnet build Source/Gleaner.csproj -c Release` (output in `1.7/Assemblies/`). Run
-  it before calling a change done; warnings are errors. On macOS the Steam install is found
-  automatically; elsewhere pass `-p:RimWorldManagedPath=<folder with Assembly-CSharp.dll>`.
-  Homebrew's .NET needs `DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec`.
+  it before calling a change done; warnings are errors. It compiles against the
+  `Krafs.Rimworld.Ref` reference assemblies, so the game needn't be installed; keep that package's
+  version in step with the game. Homebrew's .NET needs
+  `DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec`.
 - **Performance comes first.** No map scans, no per-frame work, no timers where a game event or
   the corpse's own rare tick will do. State what any new work costs.
 - **No Harmony patches.** Use the game's extension points (components, map components, alerts,
