@@ -2,8 +2,8 @@ name: Release
 
 # Pushing a `v*` tag builds the mod and attaches Gleaner.zip to a draft GitHub Release for that
 # tag. Nothing is published automatically: review the draft, write its notes by hand for players,
-# then publish it. Publishing is what uploads to the Steam Workshop (see steam.yml), so the notes
-# become the Workshop change note too.
+# then publish it. Publishing posts it on Discord; then upload it to the Steam Workshop from a Mac
+# with scripts/upload-workshop.sh <tag>, which uses the notes as the Workshop change note too.
 #
 # The file is attached as Gleaner.zip, the same name for every release, so
 # https://github.com/itriumid/gleaner/releases/latest/download/Gleaner.zip always gets the
