@@ -10,6 +10,13 @@
 	</supportedVersions>
 	<description>Carcasses rot because nobody notices them: a warg kills a deer at the edge of the map, a hunter gets drafted mid-haul, a manhunter pack leaves fifteen bodies behind. Gleaner notices for you.
 
+- Allows what the game forbids, once it's safe: within about 4 seconds, when the ground is explored, no hostiles are near, a colonist can reach it, and no predator is still eating.
+- An alert before carcasses rot: every one that will rot before anyone uses it, soonest first, with the time left and why it's waiting. Click it to jump to the most urgent.
+- You decide what counts: wild animals by default; your own animals, insects, humanlikes and other creatures each have a switch, with a minimum size and species to ignore.
+- Every setting explains itself: what it does, when it runs, what it costs, and what happens when it's off.
+
+Performance first: about a quarter of a microsecond per carcass, no map scans, no Harmony patches (load order doesn't matter), and nothing written into your saves, so it can be added to or removed from a running game.
+
 Free and open source (MIT). Next, in 0.2.0: optional messages, letters and a count of carcasses lost to rot (https://github.com/itriumid/gleaner/milestones).
 
 Bugs, ideas and compatibility questions: https://discord.gg/ARpBjrD77C (the RimWorld Mods forums, tagged Gleaner) or https://github.com/itriumid/gleaner/issues
