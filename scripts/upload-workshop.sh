@@ -59,6 +59,12 @@ if [ "$tag" != "--check" ]; then
     echo "About/PublishedFileId.txt should hold only the Workshop item's number, not '$id'." >&2
     exit 1
   fi
+  # Files macOS leaves behind would reach every player, so the upload stops if any is there.
+  junk=$(find "$work/Gleaner" \( -name .DS_Store -o -name '._*' -o -name __MACOSX \) -print)
+  if [ -n "$junk" ]; then
+    printf 'The release holds files macOS left behind; nothing was uploaded:\n%s\n' "$junk" >&2
+    exit 1
+  fi
   if [ ! -f "$work/Gleaner/About/Preview.png" ]; then
     echo "The release has no About/Preview.png." >&2
     exit 1
