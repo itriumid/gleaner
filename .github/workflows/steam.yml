@@ -188,6 +188,22 @@ jobs:
           fi
           echo "Uploaded $TAG to https://steamcommunity.com/sharedfiles/filedetails/?id=$WORKSHOP_ID"
 
+      - name: Diagnose (temporary)
+        if: ${{ inputs.check_login }}
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+        run: |
+          show() {
+            echo "== $1"
+            find "$HOME" "$RUNNER_TEMP" -name '*.vdf' -path '*config*' 2>/dev/null | while read -r f; do
+              echo "$f $(wc -c < "$f") bytes; ConnectCache keys: $(grep -A3 ConnectCache "$f" | grep -oE '^\s*"[0-9a-f]{6,12}"' | tr -d '\t ' | tr '\n' ' ')"
+            done
+            find "$HOME/Steam" "$HOME/.steam" -maxdepth 1 2>&1 | head -20
+          }
+          show "before login"
+          "$RUNNER_TEMP/steamcmd/steamcmd.sh" +login "$STEAM_USERNAME" +quit </dev/null > /dev/null 2>&1 || true
+          show "after login"
+
       - name: Check the Steam login
         if: ${{ inputs.check_login }}
         env:
