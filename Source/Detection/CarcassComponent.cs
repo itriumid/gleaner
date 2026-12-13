@@ -136,11 +136,13 @@ namespace Itrium.Gleaner.Detection
             }
             catch (Exception exception)
             {
-                // A creature from another mod that breaks an assumption: say so once, then leave
-                // this carcass alone instead of failing every 250 ticks.
+                // A creature from another mod that breaks an assumption: leave this carcass alone
+                // instead of failing every 250 ticks, and say so once per kind of carcass, not once
+                // per body, so a modded hive's dozen dead bugs log one error, not a dozen.
                 broken = true;
                 Status = CarcassStatus.NotOurs;
-                Log.ErrorOnce($"[Gleaner] Skipping {parent} after an error; please report it with your mod list. {exception}", parent.thingIDNumber ^ 0x6c65616e);
+                Log.ErrorOnce($"[Gleaner] Skipping {parent.def.label} carcasses after an error; please report it with your mod list. {exception}",
+                    Gen.HashCombineInt(parent.def.shortHash, 0x6c65616e));
             }
         }
 
