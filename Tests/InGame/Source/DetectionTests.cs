@@ -25,6 +25,7 @@ namespace Itrium.Gleaner.Tests.InGame
             new TestCase("A kill marked for hunting is tracked and stays allowed", HuntDesignatedKill),
             new TestCase("A wild predator forbids its kill again when it starts eating", PredatorForbidsItsKill),
             new TestCase("A carcass picked up leaves the list and joins it again when put down", PickedUpAndPutDown),
+            new TestCase("Every flesh corpse type gets the component once while the game loads, mechanoids never", InstalledWhileLoading),
             new TestCase("A destroyed carcass (butchered, eaten, burned) leaves the list", Destroyed),
             new TestCase("A carcass that rots leaves the list on its next rare tick", RotsAway),
             new TestCase("A toxic death that rots at once is never kept", ToxicDeath),
@@ -34,6 +35,32 @@ namespace Itrium.Gleaner.Tests.InGame
             new TestCase("Saving and reloading rebuilds the list exactly, and the save holds no class of Gleaner's", SaveAndReload),
             new TestCase($"{StressCount} carcasses: timing", ThousandCarcasses),
         };
+
+        /// <summary>
+        /// The Harmony postfix on the game's corpse type generation adds the component to every
+        /// flesh corpse type once, and to no mechanoid's, before the game checks its definitions.
+        /// </summary>
+        private static IEnumerable<int> InstalledWhileLoading(TestContext test)
+        {
+            int flesh = 0;
+            foreach (ThingDef corpse in DefDatabase<ThingDef>.AllDefsListForReading.Where(definition => definition.IsCorpse))
+            {
+                RaceProperties race = corpse.ingestible?.sourceDef?.race;
+                int components = corpse.comps.Count(properties => properties.compClass == typeof(CarcassComponent));
+                if (race != null && race.IsFlesh)
+                {
+                    flesh++;
+                    test.Check(components == 1, $"{corpse.defName} has Gleaner's component once (has {components})");
+                }
+                else
+                {
+                    test.Check(components == 0, $"{corpse.defName} has no Gleaner component (has {components})");
+                }
+            }
+
+            test.Check(flesh > 50, $"flesh corpse types were found ({flesh})");
+            yield break;
+        }
 
         private static IEnumerable<int> WildDeathOutsideHome(TestContext test)
         {

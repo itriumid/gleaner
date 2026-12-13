@@ -8,13 +8,13 @@
 # - The game itself is a copy in .test-game/ in this repository, made from the installed game the
 #   first time and again whenever the installed game's version changes. Its Mods folder is its own.
 # - Its data folder is .test-data/, made fresh each run, so the player's saves, settings and mod
-#   list are never read or written. Only Core, the installed expansions, Gleaner and the test
-#   runner are active.
+#   list are never read or written. Only Core, the installed expansions, Harmony (the
+#   Workshop copy, linked in), Gleaner and the test runner are active.
 # - Its log is .test-data/Player.log, so the player's own Player.log is left alone.
 # The test game opens a small window for a minute or two, starts a quick test map, runs the tests,
 # writes .test-data/GleanerTestResults.txt and quits.
 #
-# Needs RimWorld 1.7 and the .NET SDK. The installed game is looked for in Steam's default macOS
+# Needs RimWorld 1.7, the Harmony mod and the .NET SDK. The installed game is looked for in Steam's default macOS
 # location; set RIMWORLD_APP to the RimWorld.app elsewhere. Exits non-zero when a test fails.
 set -euo pipefail
 
@@ -95,6 +95,23 @@ stop() {
   exit 130
 }
 trap stop INT TERM
+# Gleaner requires Harmony: the Workshop copy is linked in, never copied. Set HARMONY_MOD to a
+# Harmony mod folder elsewhere.
+harmony_mod="${HARMONY_MOD:-}"
+if [ -z "$harmony_mod" ]; then
+  workshop="$(dirname "$(dirname "$installed_folder")")/workshop/content/294100"
+  for about in "$workshop"/*/About/About.xml; do
+    if grep -qi '<packageId>brrainz.harmony</packageId>' "$about" 2> /dev/null; then
+      harmony_mod="$(dirname "$(dirname "$about")")"
+      break
+    fi
+  done
+fi
+if [ -z "$harmony_mod" ] || [ ! -f "$harmony_mod/About/About.xml" ]; then
+  echo "error: Harmony not found; subscribe to it on the Workshop, or set HARMONY_MOD." >&2
+  exit 2
+fi
+link_mod Harmony "$harmony_mod"
 link_mod Gleaner "$repository"
 link_mod GleanerTestRunner "$repository/Tests/InGame"
 
@@ -103,7 +120,7 @@ rm -rf "$data_folder"
 mkdir -p "$data_folder/Config"
 
 version=$(cat "$game_folder/Version.txt" 2> /dev/null || echo "1.7")
-active="    <li>ludeon.rimworld</li>"
+active="    <li>ludeon.rimworld</li>"$'\n'"    <li>brrainz.harmony</li>"
 known=""
 for about in "$game_folder"/Data/*/About/About.xml; do
   package=$(sed -n 's:.*<packageId>\(.*\)</packageId>.*:\1:p' "$about" | head -n 1 | tr '[:upper:]' '[:lower:]')

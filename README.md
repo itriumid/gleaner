@@ -9,9 +9,9 @@ forbids once it is safe to fetch them, and a standing alert lists the ones about
 first, with the reason nobody is dealing with each. Every setting says what it does and what it
 costs. [`DESIGN.md`](DESIGN.md) describes all of it.
 
-- RimWorld 1.7 and later only.
-- Load order doesn't matter: nothing Gleaner adds runs inside the game's own code during play, so
-  it is unlikely to clash with other mods.
+- RimWorld 1.7 and later only, with [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077).
+- Load order doesn't matter beyond loading after Harmony, which the game sorts itself. Gleaner's one
+  patch runs while the game loads, never during play, so it is unlikely to clash with other mods.
 - Performance first: Gleaner reacts to corpses appearing and leaving, and never scans the map.
 - Free and open source, under the [MIT license](LICENSE).
 
@@ -19,9 +19,9 @@ costs. [`DESIGN.md`](DESIGN.md) describes all of it.
 
 Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855553297), or download `Gleaner.zip` from the
 [latest release](https://github.com/itriumid/gleaner/releases/latest/download/Gleaner.zip) and
-put its `Gleaner` folder in the game's `Mods` folder. Load order doesn't matter, and it can be added
-to or removed from a running save: it saves only a few plain values on carcasses, which the game
-skips without it.
+put its `Gleaner` folder in the game's `Mods` folder, with Harmony installed too. Load order
+doesn't matter, and it can be added to or removed from a running save: it saves only a few plain
+values on carcasses, which the game skips without it.
 
 ## Roadmap
 
