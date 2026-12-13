@@ -304,4 +304,5 @@ We decompiled the relevant classes from the installed game to answer the open qu
 
 - **Urgent hauling or butchering priority.** Needs a custom work giver that the game checks every time any colonist looks for work, a real ongoing cost, plus conflicts with hauling mods such as Pick Up And Haul.
 - **Stockpile and freezer space awareness.** Storage searches are among the more expensive calls in the game.
+- **Translations from players** ([#9](https://github.com/itriumid/gleaner/issues/9)). All text is already in one English file. Idea: a Discord forum for submitting translations, verified by other speakers of the language, then added by a reviewed pull request.
 - **Meat recovered statistic.** Inaccurate without a patch on butchering.
