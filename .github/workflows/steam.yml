@@ -12,7 +12,9 @@ name: Steam Workshop
 # alone: it's set on the Workshop page.
 #
 # Run it manually (Actions → Steam Workshop → Run workflow) to upload an earlier release again.
-# That is a real upload, not a dry run.
+# That is a real upload, not a dry run. Or tick "Only check the Steam login" instead: it signs in
+# and out and uploads nothing, to learn whether the saved session still works (and whether
+# signing in here signs the account's Steam app out elsewhere) before a release depends on it.
 #
 # Setup, once:
 #   1. Upload the mod from the game in development mode the first time; Steam can only update an
@@ -31,8 +33,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag of the release to upload, such as v0.1.0
-        required: true
+        description: Tag of the release to upload, such as v0.1.0 (not needed to check the login)
+        required: false
+      check_login:
+        description: Only check the Steam login; upload nothing
+        type: boolean
+        default: false
 
 # Any `permissions:` block replaces the default token scopes, so grant per job.
 permissions: {}
@@ -56,10 +62,15 @@ jobs:
       contents: read
     steps:
       - name: Get the release
+        if: ${{ !inputs.check_login }}
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
         run: |
+          if [ -z "$TAG" ]; then
+            echo "::error::Give the tag of the release to upload, or tick \"Only check the Steam login\"."
+            exit 1
+          fi
           cd "$RUNNER_TEMP"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Gleaner.zip
           unzip -q Gleaner.zip
@@ -71,6 +82,7 @@ jobs:
       # About.xml's name as the title, and its description, with the XML escapes undone, and the
       # Workshop-only links above Ludeon's notice.
       - name: Write the Workshop title and description
+        if: ${{ !inputs.check_login }}
         run: |
           python3 -I - "$RUNNER_TEMP/Gleaner/About/About.xml" "$RUNNER_TEMP/links.txt" "$RUNNER_TEMP/title.txt" > "$RUNNER_TEMP/description.txt" <<'PYTHON'
           import sys
@@ -90,6 +102,7 @@ jobs:
           PYTHON
 
       - name: Find the Workshop item
+        if: ${{ !inputs.check_login }}
         run: |
           file="$RUNNER_TEMP/Gleaner/About/PublishedFileId.txt"
           if [ ! -f "$file" ]; then
@@ -132,6 +145,7 @@ jobs:
       # The files, title, preview, description and change note are sent. Leaving out the
       # visibility keeps whatever is set on the Workshop page itself.
       - name: Upload
+        if: ${{ !inputs.check_login }}
         env:
           STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
         run: |
@@ -167,6 +181,22 @@ jobs:
             exit 1
           fi
           echo "Uploaded $TAG to https://steamcommunity.com/sharedfiles/filedetails/?id=$WORKSHOP_ID"
+
+      - name: Check the Steam login
+        if: ${{ inputs.check_login }}
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+        run: |
+          set +e
+          "$RUNNER_TEMP/steamcmd/steamcmd.sh" +login "$STEAM_USERNAME" +quit 2>&1 | tee "$RUNNER_TEMP/steamcmd.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ] || grep -qiE 'FAILED|ERROR|Login Failure|Steam Guard' "$RUNNER_TEMP/steamcmd.log" \
+            || ! grep -qi 'Waiting for user info...OK\|Logged in OK' "$RUNNER_TEMP/steamcmd.log"; then
+            echo "::error::The saved Steam session doesn't work here; see the setup steps at the top of steam.yml."
+            exit 1
+          fi
+          echo "The saved Steam session works. Check whether the account's Steam app was signed out meanwhile."
 
       - name: Remove the Steam session
         if: always()
