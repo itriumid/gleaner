@@ -32,6 +32,15 @@ to or removed from a running save: it writes nothing into saves.
 Progress is tracked in the [milestones](https://github.com/itriumid/gleaner/milestones). There are
 no dates: a version is out when it's done and tested.
 
+## Questions
+
+**Why does Gleaner ignore animals killed by toxic fallout?** The game rots a creature's carcass the
+moment it dies, with a chance equal to its toxic buildup, so an animal killed by fallout is almost
+always rotten already. A rotten carcass gives no meat, so there is nothing left to save: Gleaner
+leaves it alone instead of filling the alert. The rest of the game's rotting is untouched too:
+stopping it would take a Harmony patch on the game's death code, which Gleaner doesn't use. A
+carcass that stays fresh despite the buildup is handled like any other.
+
 ## Help and feedback
 
 Found a bug, have an idea, or wondering whether it works with another mod? Post in the RimWorld Mods forums on [our Discord](https://discord.gg/ARpBjrD77C), tagged Gleaner, or open an
