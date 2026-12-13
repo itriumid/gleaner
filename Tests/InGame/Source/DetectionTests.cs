@@ -37,6 +37,8 @@ namespace Itrium.Gleaner.Tests.InGame
 
         private static IEnumerable<int> WildDeathOutsideHome(TestContext test)
         {
+            // What the game itself does, so Gleaner keeps its hands off.
+            test.Settings.autoAllow = false;
             Corpse corpse = test.KillAnimal("Muffalo", inHomeArea: false);
             CarcassComponent component = TestContext.ComponentOf(corpse);
             test.Check(component != null, "the corpse has Gleaner's component");
@@ -74,6 +76,8 @@ namespace Itrium.Gleaner.Tests.InGame
 
         private static IEnumerable<int> PredatorForbidsItsKill(TestContext test)
         {
+            // What the game itself does, so Gleaner keeps its hands off.
+            test.Settings.autoAllow = false;
             Corpse corpse = test.KillAnimal("Muffalo", inHomeArea: false);
             corpse.SetForbidden(false, warnOnFail: false);
             Pawn predator = test.Spawn("Warg", test.FreeCellNear(corpse.Position));

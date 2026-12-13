@@ -63,7 +63,7 @@ jobs:
       - name: Package
         run: |
           mkdir -p package/Gleaner
-          cp -R About 1.7 LICENSE README.md package/Gleaner/
+          cp -R About 1.7 Languages LICENSE README.md package/Gleaner/
           unexpected=$(find package -name '*.dll' ! -path 'package/Gleaner/1.7/Assemblies/Gleaner.dll')
           if [ -n "$unexpected" ]; then
             echo "::error::Only Gleaner.dll may ship. Found: $unexpected"

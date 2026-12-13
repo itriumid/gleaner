@@ -1,5 +1,6 @@
 using System.Linq;
 using Itrium.Gleaner.Detection;
+using Itrium.Gleaner.Settings;
 using RimWorld;
 using Verse;
 
@@ -15,6 +16,9 @@ namespace Itrium.Gleaner.Tests.InGame
 
         public CarcassTracker Tracker => CarcassTracker.For(Map);
 
+        /// <summary>Gleaner's live settings, reset to the defaults before each case.</summary>
+        public GleanerSettings Settings => GleanerMod.Settings;
+
         public void Check(bool condition, string expectation)
         {
             if (!condition)
@@ -26,10 +30,10 @@ namespace Itrium.Gleaner.Tests.InGame
         public void Measure(string measurement) => TestSession.CurrentResult.Measure(measurement);
 
         /// <summary>An empty, standable cell, inside or outside the home area as asked.</summary>
-        public IntVec3 FreeCell(bool inHomeArea, Map onMap = null)
+        public IntVec3 FreeCell(bool inHomeArea, Map onMap = null, bool reachable = false)
         {
             Map map = onMap ?? Map;
-            if (!CellFinder.TryFindRandomCell(map, cell => IsFree(cell, map), out IntVec3 found))
+            if (!CellFinder.TryFindRandomCell(map, cell => IsFree(cell, map) && (!reachable || (!cell.Fogged(map) && map.reachability.CanReachColony(cell))), out IntVec3 found))
             {
                 throw new System.InvalidOperationException($"No free cell on {map}.");
             }
@@ -48,6 +52,21 @@ namespace Itrium.Gleaner.Tests.InGame
             }
 
             return found;
+        }
+
+        /// <summary>An empty, standable cell touching another, where a predator eats.</summary>
+        public IntVec3 FreeCellAdjacent(IntVec3 center)
+        {
+            Map map = Map;
+            foreach (IntVec3 cell in GenAdj.CellsAdjacent8Way(new TargetInfo(center, map)))
+            {
+                if (IsFree(cell, map))
+                {
+                    return cell;
+                }
+            }
+
+            throw new System.InvalidOperationException($"No free cell next to {center}.");
         }
 
         public Pawn Spawn(string pawnKind, IntVec3 cell, Faction faction = null, Map onMap = null)
@@ -72,6 +91,12 @@ namespace Itrium.Gleaner.Tests.InGame
         public Corpse KillAnimal(string pawnKind, bool inHomeArea, Map onMap = null)
         {
             return Kill(Spawn(pawnKind, FreeCell(inHomeArea, onMap), onMap: onMap));
+        }
+
+        /// <summary>A wild animal killed outside the home area where a colonist can walk, so auto-allow's checks pass.</summary>
+        public Corpse KillReachable(string pawnKind, Faction faction = null)
+        {
+            return Kill(Spawn(pawnKind, FreeCell(inHomeArea: false, reachable: true), faction));
         }
 
         public static CarcassComponent ComponentOf(Corpse corpse) => corpse?.GetComp<CarcassComponent>();

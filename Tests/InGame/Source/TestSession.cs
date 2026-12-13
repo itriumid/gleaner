@@ -62,7 +62,7 @@ namespace Itrium.Gleaner.Tests.InGame
 
             if (cases == null)
             {
-                cases = DetectionTests.All;
+                cases = DetectionTests.All.Concat(DecisionTests.All).ToList();
                 CheckGleanerIsTheDevelopmentBuild();
             }
         }
@@ -133,6 +133,9 @@ namespace Itrium.Gleaner.Tests.InGame
 
             TestCase testCase = cases[caseIndex];
             currentResult = new TestResult(testCase.Name);
+
+            // Every case starts from the default settings; a case changes what it needs.
+            Itrium.Gleaner.Settings.GleanerMod.Settings.Reset();
             errorsBeforeCase = Errors();
             steps = testCase.Run(new TestContext()).GetEnumerator();
             return true;

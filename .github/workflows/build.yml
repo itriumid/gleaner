@@ -49,7 +49,7 @@ jobs:
       - name: Check file names the game looks for
         run: |
           status=0
-          for path in About/About.xml 1.7/Assemblies/Gleaner.dll; do
+          for path in About/About.xml 1.7/Assemblies/Gleaner.dll Languages/English/Keyed/Gleaner.xml; do
             if [ ! -f "$path" ]; then
               echo "::error::$path is missing, or its name is in the wrong case."
               status=1
