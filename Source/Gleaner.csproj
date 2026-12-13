@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Gleaner</AssemblyName>
+    <RootNamespace>Itrium.Gleaner</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>../1.7/Assemblies/</OutputPath>
+  </PropertyGroup>
+
+  <!--
+    We compile against reference assemblies: stand-ins with the game's types and members but no
+    game code, which Ludeon Studios allows for reference purposes. The game's own assemblies are
+    never copied or shared (RimWorld's license), and the build doesn't need the game installed.
+    Keep the version in step with the game's.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" PrivateAssets="all" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+</Project>

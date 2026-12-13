@@ -1,0 +1,36 @@
+name: Idea
+description: Something Gleaner could do, or do better.
+labels: ["type: feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gleaner's design, and what it already plans, is in
+        [DESIGN.md](https://github.com/itriumid/gleaner/blob/main/DESIGN.md). Every feature has to
+        cost next to nothing while the game runs, so ideas that need the whole map searched often
+        take a different shape.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem in your colony
+      description: What goes wrong today, or what you keep doing by hand.
+      placeholder: My hunters leave carcasses on the far side of the river and nobody hauls them.
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What Gleaner could do about it. A rough idea is fine.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now instead
+      description: Other mods, settings or habits you use for this today, if any.
+    validations:
+      required: false

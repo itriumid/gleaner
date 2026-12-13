@@ -1,0 +1,66 @@
+name: Bug report
+description: Something in Gleaner doesn't work the way it should.
+labels: ["type: bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please search the open issues first: if it's already there,
+        a comment on that issue helps more than a new one.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+      placeholder: A muffalo died at the edge of the map and stayed forbidden until it rotted.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen
+      description: As far as you know. "It happens sometimes" is fine too.
+      placeholder: |
+        1. Let a warg kill an animal outside the home area
+        2. Wait a few hours
+    validations:
+      required: false
+
+  - type: input
+    id: game-version
+    attributes:
+      label: Game version and expansions
+      description: The version is in the bottom-left corner of the main menu.
+      placeholder: 1.7.5028, with Ideology and Biotech
+    validations:
+      required: true
+
+  - type: input
+    id: gleaner-version
+    attributes:
+      label: Gleaner version
+      description: Shown in the game's mod list, or the release you downloaded.
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: mods
+    attributes:
+      label: Mod list
+      description: The mods you play with, or a link to the list. Bugs often come from two mods meeting.
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Turn on development mode in the game's options, open the Debug log, press Copy to
+        clipboard and paste it here. A long log can go to a paste site, with the link here.
+      render: text
+    validations:
+      required: false

@@ -1,0 +1,103 @@
+name: Release
+
+# Pushing a `v*` tag builds the mod and attaches Gleaner.zip to a draft GitHub Release for that
+# tag. Nothing is published automatically: review the draft, write its notes by hand for players,
+# then publish it. Publishing is what uploads to the Steam Workshop (see steam.yml), so the notes
+# become the Workshop change note too.
+#
+# The file is attached as Gleaner.zip, the same name for every release, so
+# https://github.com/itriumid/gleaner/releases/latest/download/Gleaner.zip always gets the
+# newest. It holds a Gleaner folder to drop into the game's Mods folder.
+#
+# Run it manually (Actions → Release → Run workflow) for a dry run: it builds and packages the
+# mod and lists what the zip holds, without creating a release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+# Any `permissions:` block replaces the default token scopes, so grant per job.
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    name: Build and attach to a draft release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Tags are vMAJOR.MINOR.PATCH and must match <modVersion> in About.xml, which the game
+      # shows in its mod list; otherwise players would see a different version than the release.
+      - name: Check the tag is a version and matches the mod
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::$TAG isn't a release tag. Use vMAJOR.MINOR.PATCH, such as v0.1.0."
+            exit 1
+          fi
+          version=$(sed -n 's:.*<modVersion>\(.*\)</modVersion>.*:\1:p' About/About.xml)
+          if [ "$version" != "${TAG#v}" ]; then
+            echo "::error file=About/About.xml::modVersion is '$version', but the tag is $TAG"
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build
+        run: dotnet build Source/Gleaner.csproj -c Release
+
+      # Only what the game loads, plus the license and readme. The source stays on GitHub. The
+      # game's own assemblies must never ship (RimWorld's license), so the only assembly allowed
+      # in is ours.
+      - name: Package
+        run: |
+          mkdir -p package/Gleaner
+          cp -R About 1.7 Languages LICENSE README.md package/Gleaner/
+          unexpected=$(find package -name '*.dll' ! -path 'package/Gleaner/1.7/Assemblies/Gleaner.dll')
+          if [ -n "$unexpected" ]; then
+            echo "::error::Only Gleaner.dll may ship. Found: $unexpected"
+            exit 1
+          fi
+          (cd package && zip -qr ../Gleaner.zip Gleaner)
+          unzip -l Gleaner.zip
+
+      # By ID rather than by tag: a draft that was just created doesn't reliably show up when
+      # looked up by its tag. A rerun reuses the draft its first run made and replaces the file,
+      # but never touches a release that has been published.
+      - name: Attach to the draft release
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n 1)
+          if [ -z "$id" ]; then
+            id=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$TAG" -f name="Gleaner $TAG" -F draft=true --jq .id)
+          fi
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/releases/$id" --jq .draft)" != "true" ]; then
+            echo "::error::The release for $TAG is published, so its files are left alone."
+            exit 1
+          fi
+          for existing in $(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" \
+            --jq '.[] | select(.name == "Gleaner.zip") | .id'); do
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$existing"
+          done
+          curl --fail-with-body --silent --show-error --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/zip" \
+            --data-binary @Gleaner.zip \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=Gleaner.zip" \
+            > /dev/null
+          echo "Attached Gleaner.zip to the draft release for $TAG."

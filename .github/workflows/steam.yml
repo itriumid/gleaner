@@ -1,0 +1,203 @@
+name: Steam Workshop
+
+# Publishing a GitHub release uploads that release's Gleaner.zip to the mod's Steam Workshop item,
+# with the release notes as the change note. Uploading the release's own file, not a fresh build,
+# means the Workshop gets exactly what GitHub offers.
+#
+# The Workshop page follows the release on every upload: the title is About.xml's name, the
+# preview is About/Preview.png, and the description is About.xml's description with the lines in
+# .github/workshop-links.txt (read at the release's tag) just above Ludeon's notice. Those links
+# are for the Workshop page only; the mod itself carries no links to our own pages. Edits made to
+# these on Steam are replaced by the next upload, so change the files instead. Visibility is left
+# alone: it's set on the Workshop page.
+#
+# Run it manually (Actions → Steam Workshop → Run workflow) to upload an earlier release again.
+# That is a real upload, not a dry run. Or tick "Only check the Steam login" instead: it signs in
+# and out and uploads nothing, to learn whether the saved session still works (and whether
+# signing in here signs the account's Steam app out elsewhere) before a release depends on it.
+#
+# Setup, once:
+#   1. Upload the mod from the game in development mode the first time; Steam can only update an
+#      item that exists. The game writes About/PublishedFileId.txt; commit it.
+#   2. On a computer with steamcmd, run `steamcmd +login <account> +quit` and enter the password
+#      and Steam Guard code. Then `steamcmd +login <account> +quit` again must not ask for them.
+#   3. In the repository's "steam" environment, add the secrets STEAM_USERNAME (the account
+#      name) and STEAM_CONFIG_VDF (steamcmd's config/config.vdf, base64-encoded:
+#      `base64 -i config.vdf | pbcopy` on macOS).
+# The saved session gives full access to the Steam account, so the secrets live in an environment
+# that only this workflow uses. When Steam ends the session, uploads fail with a login error:
+# repeat step 2 and replace STEAM_CONFIG_VDF.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release to upload, such as v0.1.0 (not needed to check the login)
+        required: false
+      check_login:
+        description: Only check the Steam login; upload nothing
+        type: boolean
+        default: false
+
+# Any `permissions:` block replaces the default token scopes, so grant per job.
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+# Two uploads to the same Workshop item at once would race; the later one waits.
+concurrency:
+  group: steam-workshop
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload to the Steam Workshop
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: steam
+    permissions:
+      contents: read
+    steps:
+      - name: Get the release
+        if: ${{ !inputs.check_login }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+        run: |
+          if [ -z "$TAG" ]; then
+            echo "::error::Give the tag of the release to upload, or tick \"Only check the Steam login\"."
+            exit 1
+          fi
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern Gleaner.zip
+          unzip -q Gleaner.zip
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > notes.txt
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/workshop-links.txt?ref=$TAG" \
+            -H "Accept: application/vnd.github.raw" > links.txt
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+
+      # About.xml's name as the title, and its description, with the XML escapes undone, and the
+      # Workshop-only links above Ludeon's notice.
+      - name: Write the Workshop title and description
+        if: ${{ !inputs.check_login }}
+        run: |
+          python3 -I - "$RUNNER_TEMP/Gleaner/About/About.xml" "$RUNNER_TEMP/links.txt" "$RUNNER_TEMP/title.txt" > "$RUNNER_TEMP/description.txt" <<'PYTHON'
+          import sys
+          import xml.etree.ElementTree as ElementTree
+          about = ElementTree.parse(sys.argv[1]).getroot()
+          name = about.findtext("name", "").strip()
+          description = about.findtext("description", "").strip()
+          if not name or not description:
+              sys.exit("About.xml has no name or no description")
+          with open(sys.argv[3], "w", encoding="utf-8") as title:
+              title.write(name)
+          links = open(sys.argv[2], encoding="utf-8").read().strip()
+          # Ludeon's notice stays the last paragraph; the links go just above it.
+          paragraphs = description.split("\n\n")
+          notice = [paragraphs.pop()] if paragraphs[-1].startswith("Portions of the materials") else []
+          print("\n\n".join(paragraphs + ([links] if links else []) + notice))
+          PYTHON
+
+      - name: Find the Workshop item
+        if: ${{ !inputs.check_login }}
+        run: |
+          file="$RUNNER_TEMP/Gleaner/About/PublishedFileId.txt"
+          if [ ! -f "$file" ]; then
+            echo "::error::The release has no About/PublishedFileId.txt. Upload the mod once from the game, commit the file, and release again."
+            exit 1
+          fi
+          # Only a byte order mark and whitespace around the number are dropped: "123\n456" is
+          # rejected rather than read as 123456, another item's number.
+          id=$(sed '1s/^\xEF\xBB\xBF//' "$file")
+          id="${id#"${id%%[![:space:]]*}"}"
+          id="${id%"${id##*[![:space:]]}"}"
+          if ! [[ "$id" =~ ^[0-9]+$ ]]; then
+            echo "::error::About/PublishedFileId.txt should hold only the Workshop item's number, not '$id'."
+            exit 1
+          fi
+          echo "WORKSHOP_ID=$id" >> "$GITHUB_ENV"
+
+      # steamcmd straight from Valve; Valve publishes no checksum for it. It is a 32-bit program,
+      # hence the 32-bit runtime library.
+      - name: Install steamcmd
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q lib32gcc-s1
+          mkdir -p "$RUNNER_TEMP/steamcmd"
+          curl --fail --silent --show-error --location \
+            https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP/steamcmd"
+
+      - name: Restore the Steam session
+        env:
+          STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+        run: |
+          if [ -z "$STEAM_CONFIG_VDF" ]; then
+            echo "::error::The steam environment has no STEAM_CONFIG_VDF secret; see the setup steps at the top of steam.yml."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/steamcmd/config"
+          base64 --decode <<< "$STEAM_CONFIG_VDF" > "$RUNNER_TEMP/steamcmd/config/config.vdf"
+
+      # The files, title, preview, description and change note are sent. Leaving out the
+      # visibility keeps whatever is set on the Workshop page itself.
+      - name: Upload
+        if: ${{ !inputs.check_login }}
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+        run: |
+          escape() { sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
+          note=$(printf 'Gleaner %s\n\n%s' "$TAG" "$(cat "$RUNNER_TEMP/notes.txt")" | escape)
+          description=$(escape < "$RUNNER_TEMP/description.txt")
+          title=$(escape < "$RUNNER_TEMP/title.txt")
+          preview="$RUNNER_TEMP/Gleaner/About/Preview.png"
+          if [ ! -f "$preview" ]; then
+            echo "::error::The release has no About/Preview.png."
+            exit 1
+          fi
+          cat > "$RUNNER_TEMP/item.vdf" <<VDF
+          "workshopitem"
+          {
+            "appid" "294100"
+            "publishedfileid" "$WORKSHOP_ID"
+            "contentfolder" "$RUNNER_TEMP/Gleaner"
+            "previewfile" "$preview"
+            "title" "$title"
+            "description" "$description"
+            "changenote" "$note"
+          }
+          VDF
+          # steamcmd's exit code can't be trusted, so its output is checked too.
+          set +e
+          "$RUNNER_TEMP/steamcmd/steamcmd.sh" +login "$STEAM_USERNAME" \
+            +workshop_build_item "$RUNNER_TEMP/item.vdf" +quit 2>&1 | tee "$RUNNER_TEMP/steamcmd.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ] || grep -qiE 'FAILED|ERROR|Login Failure|Steam Guard' "$RUNNER_TEMP/steamcmd.log"; then
+            echo "::error::The Workshop upload failed. If the log shows a login problem, the Steam session has ended; see the setup steps at the top of steam.yml."
+            exit 1
+          fi
+          echo "Uploaded $TAG to https://steamcommunity.com/sharedfiles/filedetails/?id=$WORKSHOP_ID"
+
+      - name: Check the Steam login
+        if: ${{ inputs.check_login }}
+        env:
+          STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+        run: |
+          set +e
+          "$RUNNER_TEMP/steamcmd/steamcmd.sh" +login "$STEAM_USERNAME" +quit 2>&1 | tee "$RUNNER_TEMP/steamcmd.log"
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ] || grep -qiE 'FAILED|ERROR|Login Failure|Steam Guard' "$RUNNER_TEMP/steamcmd.log" \
+            || ! grep -qi 'Waiting for user info...OK\|Logged in OK' "$RUNNER_TEMP/steamcmd.log"; then
+            echo "::error::The saved Steam session doesn't work here; see the setup steps at the top of steam.yml."
+            exit 1
+          fi
+          echo "The saved Steam session works. Check whether the account's Steam app was signed out meanwhile."
+
+      - name: Remove the Steam session
+        if: always()
+        run: rm -f "$RUNNER_TEMP/steamcmd/config/config.vdf"

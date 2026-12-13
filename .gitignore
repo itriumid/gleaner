@@ -9,3 +9,11 @@ Source/obj/
 # The game's own files are never committed or shipped (RimWorld license).
 Assembly-CSharp.dll
 UnityStubs.dll
+
+# In-game test runner build output and test data.
+Tests/InGame/bin/
+Tests/InGame/obj/
+Tests/InGame/1.7/
+.test-data/
+.test-game/
+.impeccable/mocks/
