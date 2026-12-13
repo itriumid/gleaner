@@ -26,8 +26,10 @@ values on carcasses, which the game skips without it.
 
 - **0.1.0**, the first release: carcass detection, auto-allow with its filters, the alert, and a
   settings window where every setting says what it costs.
-- **0.1.1**: a carcass the player forbade stays forbidden after loading a save, and an error in
-  one kind of carcass is logged once instead of once per body.
+- **0.1.1**: a carcass the player forbade stays forbidden after loading a save, an error in one
+  kind of carcass is logged once instead of once per body, and Gleaner's component is added while
+  the game generates corpse types, with one Harmony patch that runs only while loading. Harmony is
+  now required.
 - **0.2.0**: optional notifications and statistics: a message per carcass, letters for the ones
   worth stopping for, and a count of carcasses lost to rot.
 
