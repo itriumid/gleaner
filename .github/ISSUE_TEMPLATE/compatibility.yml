@@ -1,0 +1,40 @@
+name: Compatibility report
+description: Gleaner and another mod don't get along.
+labels: ["type: bug"]
+body:
+  - type: input
+    id: other-mod
+    attributes:
+      label: The other mod
+      description: Its name and a link to its Workshop page or repository.
+      placeholder: Some Mod — https://steamcommunity.com/sharedfiles/filedetails/?id=...
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What goes wrong
+      description: What you saw with both mods, and whether it stops when either one is turned off.
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The game, Gleaner and the other mod.
+      placeholder: Game 1.7.5028, Gleaner 0.1.0, Some Mod 2.3
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Turn on development mode in the game's options, open the Debug log, press Copy to
+        clipboard and paste it here, or link a paste site.
+      render: text
+    validations:
+      required: false

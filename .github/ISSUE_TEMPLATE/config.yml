@@ -1,3 +1,7 @@
 # Blank issues stay available on purpose. Technical debt is what the form is shaped around, but
 # the odd issue that fits no form shouldn't have to be forced through one.
 blank_issues_enabled: true
+contact_links:
+  - name: Ask on Discord
+    url: https://discord.gg/ARpBjrD77C
+    about: Questions, quick ideas and talk about Gleaner, in the gleaner forum of Itrium's Discord server.
