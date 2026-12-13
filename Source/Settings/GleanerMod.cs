@@ -43,6 +43,10 @@ namespace Itrium.Gleaner.Settings
         // moves; measured again only when the window's width changes.
         private float explanationWidth = -1f;
         private float explanationHeight;
+        private Vector2 explanationScroll;
+
+        // The settings' share of the window, kept for the in-game tests' screen size checks.
+        private float settingsHeight;
 
         /// <summary>The open tab. Public so the in-game tests can open each one.</summary>
         public static SettingsTab Tab { get; set; } = SettingsTab.Carcasses;
@@ -110,9 +114,13 @@ namespace Itrium.Gleaner.Settings
                 explanationHeight += 2f * Padding;
             }
 
-            Rect explanationRect = new Rect(inRect.x, inRect.yMax - explanationHeight, inRect.width, explanationHeight);
+            // On a screen too small for the window, the explanation gives way first: at most a third
+            // of the height, scrolling if it must, so the settings keep most of the room.
+            float explanationShown = Mathf.Min(explanationHeight, inRect.height / 3f);
+            Rect explanationRect = new Rect(inRect.x, inRect.yMax - explanationShown, inRect.width, explanationShown);
             Rect settingsRect = new Rect(inRect.x, inRect.y + TabDrawer.TabHeight, inRect.width, explanationRect.y - Padding - inRect.y - TabDrawer.TabHeight);
 
+            settingsHeight = settingsRect.height;
             Widgets.DrawMenuSection(settingsRect);
             TabDrawer.DrawTabs(settingsRect, new List<TabRecord>
             {
@@ -146,7 +154,15 @@ namespace Itrium.Gleaner.Settings
             Widgets.EndScrollView();
 
             Widgets.DrawMenuSection(explanationRect);
-            Widgets.Label(explanationRect.ContractedBy(Padding), pointedAt != null ? Explanation(pointedAt) : Hint());
+            string explanation = pointedAt != null ? Explanation(pointedAt) : Hint();
+            if (explanationShown < explanationHeight)
+            {
+                Widgets.LabelScrollable(explanationRect.ContractedBy(Padding), explanation, ref explanationScroll);
+            }
+            else
+            {
+                Widgets.Label(explanationRect.ContractedBy(Padding), explanation);
+            }
         }
 
         private void Open(SettingsTab tab)

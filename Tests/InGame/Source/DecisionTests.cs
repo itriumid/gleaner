@@ -6,6 +6,7 @@ using Itrium.Gleaner.Decision;
 using Itrium.Gleaner.Detection;
 using Itrium.Gleaner.Settings;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -37,6 +38,7 @@ namespace Itrium.Gleaner.Tests.InGame
             new TestCase("The alert's tooltip groups species and gives readable reasons", AlertTooltip),
             new TestCase("Every setting has the four-part explanation in English", EverySettingHasATooltip),
             new TestCase("The settings window draws each tab without errors, and is captured for review", SettingsWindow),
+            new TestCase("The settings window fits screens of other sizes, shapes and interface scales", SettingsWindowOnOtherScreens),
             new TestCase($"{StressCount} carcasses: decisions and alert timing", ThousandCarcasses),
         };
 
@@ -385,7 +387,69 @@ namespace Itrium.Gleaner.Tests.InGame
             Prefs.UIScale = scaleBefore;
             GleanerMod.Tab = SettingsTab.Carcasses;
             TestSession.Note("The settings window's screenshots are in " + GenFilePaths.ScreenshotFolderPath
-                + $" (screen {UnityEngine.Screen.width}x{UnityEngine.Screen.height}, interface scale {Prefs.UIScale}, window {UI.screenWidth}x{UI.screenHeight})");
+                + $" (screen {Screen.width}x{Screen.height}, interface scale {Prefs.UIScale}, window {UI.screenWidth}x{UI.screenHeight})");
+        }
+
+        /// <summary>
+        /// The screens players have, as the window sees them: the game's interface scale divides the
+        /// screen, so a scale below 1 stands in for screens bigger than the test window. The last is
+        /// below the smallest the game's options allow (1024 by 768 after scaling), for a forced scale.
+        /// </summary>
+        private static readonly (int width, int height, float scale, string name, bool offered)[] Screens =
+        {
+            (1024, 768, 1f, "the smallest the game offers, 4 by 3", true),
+            (1280, 800, 1f, "a handheld, 16 by 10", true),
+            (1440, 810, 0.75f, "1920 by 1080, 16 by 9", true),
+            (1365, 576, 0.75f, "an ultrawide, 21 by 9", true),
+            (1280, 800, 1.5f, "below the game's minimum, from a forced scale", false),
+        };
+
+        /// <summary>
+        /// Opens the window on each screen in <see cref="Screens"/>, on its longest tab. It must fit
+        /// the screen and leave the settings room for several rows; a screenshot of each is saved.
+        /// Below the game's minimum the window, the game's own fixed 900 by 700 for every mod, can't
+        /// fit, and only a patch could change that: there only the settings' room is checked.
+        /// </summary>
+        private static IEnumerable<int> SettingsWindowOnOtherScreens(TestContext test)
+        {
+            GleanerMod mod = LoadedModManager.GetMod<GleanerMod>();
+            int widthBefore = Screen.width;
+            int heightBefore = Screen.height;
+            float scaleBefore = Prefs.UIScale;
+            GleanerMod.Tab = SettingsTab.Alert;
+            FieldInfo settingsHeight = typeof(GleanerMod).GetField("settingsHeight", BindingFlags.NonPublic | BindingFlags.Instance);
+
+            foreach ((int width, int height, float scale, string name, bool offered) in Screens)
+            {
+                ResolutionUtility.SetResolutionRaw(width, height, false);
+                for (int frame = 0; frame < 60 && (Screen.width != width || Screen.height != height); frame++)
+                {
+                    yield return 0;
+                }
+
+                Prefs.UIScale = scale;
+                Dialog_ModSettings window = new Dialog_ModSettings(mod);
+                Find.WindowStack.Add(window);
+                yield return 0;
+                yield return 0;
+                string size = $"{UI.screenWidth}x{UI.screenHeight}";
+                ScreenshotTaker.TakeNonSteamShot($"gleaner-settings-{size}");
+                yield return 0;
+
+                Rect screen = new Rect(0f, 0f, UI.screenWidth, UI.screenHeight);
+                Rect windowRect = window.windowRect;
+                test.Check(!offered || windowRect.xMin >= 0f && windowRect.yMin >= 0f && windowRect.xMax <= screen.xMax + 1f && windowRect.yMax <= screen.yMax + 1f,
+                    $"on {name} ({size}), the window fits the screen ({windowRect})");
+                float room = (float)settingsHeight.GetValue(mod);
+                test.Check(room >= 150f, $"on {name} ({size}), the settings have room for several rows ({room} high)");
+                window.Close(doCloseSound: false);
+                yield return 0;
+            }
+
+            Prefs.UIScale = scaleBefore;
+            ResolutionUtility.SetResolutionRaw(widthBefore, heightBefore, false);
+            GleanerMod.Tab = SettingsTab.Carcasses;
+            yield return 0;
         }
 
         private static IEnumerable<int> ThousandCarcasses(TestContext test)
