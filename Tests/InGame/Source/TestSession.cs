@@ -24,7 +24,7 @@ namespace Itrium.Gleaner.Tests.InGame
         /// <summary>Yield this from a test to save the game and load it again before the next step.</summary>
         public const int Reload = -1;
 
-        private const string SaveName = "GleanerTests";
+        public const string SaveName = "GleanerTests";
 
         /// <summary>Most ticks advanced in one frame, so the window keeps responding.</summary>
         private const int TicksPerFrame = 500;
@@ -39,6 +39,7 @@ namespace Itrium.Gleaner.Tests.InGame
         private static bool gameReady;
         private static bool finished;
         private static bool? enabled;
+        private static Dictionary<LogMessage, int> errorsBeforeCase;
 
         // The game counts "-flag" as passed but not "-flag=value", which is how the script passes the
         // repository path; so both forms are checked.
@@ -105,6 +106,7 @@ namespace Itrium.Gleaner.Tests.InGame
 
             if (!more)
             {
+                FailOnNewErrors();
                 results.Add(currentResult);
                 steps = null;
                 return;
@@ -131,6 +133,7 @@ namespace Itrium.Gleaner.Tests.InGame
 
             TestCase testCase = cases[caseIndex];
             currentResult = new TestResult(testCase.Name);
+            errorsBeforeCase = Errors();
             steps = testCase.Run(new TestContext()).GetEnumerator();
             return true;
         }
@@ -139,6 +142,29 @@ namespace Itrium.Gleaner.Tests.InGame
         /// A Workshop copy of Gleaner has the same package ID as the development build, and the
         /// game would load only one of them. Testing the wrong one would pass or fail for nothing.
         /// </summary>
+        /// <summary>
+        /// The game catches exceptions thrown while ticking and logs them as errors, so a test
+        /// would never see them. Any error logged while a test ran fails that test.
+        /// </summary>
+        private static void FailOnNewErrors()
+        {
+            foreach (KeyValuePair<LogMessage, int> error in Errors())
+            {
+                if (!errorsBeforeCase.TryGetValue(error.Key, out int repeatsBefore) || error.Value > repeatsBefore)
+                {
+                    string firstLine = error.Key.text.Split('\n')[0];
+                    currentResult.Fail($"logged an error: {firstLine}");
+                }
+            }
+        }
+
+        private static Dictionary<LogMessage, int> Errors()
+        {
+            return Log.Messages
+                .Where(message => message.type == LogMessageType.Error)
+                .ToDictionary(message => message, message => message.repeats);
+        }
+
         private static void CheckGleanerIsTheDevelopmentBuild()
         {
             GenCommandLine.TryGetCommandLineArg(CommandLineArgument, out string expected);

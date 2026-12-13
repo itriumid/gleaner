@@ -1,7 +1,10 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Itrium.Gleaner.Detection;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 using Verse.AI;
 
@@ -27,7 +30,8 @@ namespace Itrium.Gleaner.Tests.InGame
             new TestCase("A toxic death that rots at once is never kept", ToxicDeath),
             new TestCase("Insect and humanlike carcasses are tracked", InsectAndHumanlike),
             new TestCase("Mechanoid wrecks are never tracked", Mechanoid),
-            new TestCase("Saving and reloading rebuilds the list exactly", SaveAndReload),
+            new TestCase("A carcass moved to another map is tracked there, and a removed map takes its carcasses along", MovedBetweenMaps),
+            new TestCase("Saving and reloading rebuilds the list exactly, and the save holds no trace of Gleaner", SaveAndReload),
             new TestCase($"{StressCount} carcasses: timing", ThousandCarcasses),
         };
 
@@ -195,6 +199,66 @@ namespace Itrium.Gleaner.Tests.InGame
             HashSet<string> settled = TrackedIds(test);
             test.Check(settled.SetEquals(expected), $"the list matches the one before saving ({settled.Count} against {expected.Count})");
             test.Check(settled.SetEquals(FreshCarcassIdsOnMap(test)), "the list matches every fresh carcass on the map");
+
+            // Nothing of Gleaner's is written into a save, so it can be added to or removed from
+            // a running game: the game logs an error for every saved class it can't find. The
+            // test runner's own classes and the mod list in the save's header don't count.
+            string save = File.ReadAllText(GenFilePaths.FilePathForSavedGame(TestSession.SaveName));
+            string body = Regex.Replace(save, "<meta>.*?</meta>", string.Empty, RegexOptions.Singleline);
+            MatchCollection traces = Regex.Matches(body, @"Itrium\.Gleaner\.(?!Tests\.)[A-Za-z.]*");
+            test.Check(traces.Count == 0,
+                "the save holds no trace of Gleaner" + (traces.Count > 0 ? $" (found {string.Join(", ", traces.Cast<Match>().Select(match => match.Value).Distinct())})" : string.Empty));
+        }
+
+        private static IEnumerable<int> MovedBetweenMaps(TestContext test)
+        {
+            Map home = test.Map;
+            if (!TileFinder.TryFindNewSiteTile(out PlanetTile tile, home.Tile, 2, 20))
+            {
+                test.Check(false, "found a free world tile for a second map");
+                yield break;
+            }
+
+            // A small camp, the same kind of map the game makes when a caravan settles somewhere.
+            Map camp = GetOrGenerateMapUtility.GetOrGenerateMap(tile, new IntVec3(60, 1, 60), WorldObjectDefOf.Camp);
+
+            // The game removes a camp as soon as no colonist is on it; one stays until the end.
+            Pawn keeper = test.Spawn("Colonist", camp.Center, Faction.OfPlayer, camp);
+
+            Corpse corpse = test.KillAnimal("Muffalo", inHomeArea: false);
+            CarcassComponent component = TestContext.ComponentOf(corpse);
+            Corpse killedThere = test.KillAnimal("Muffalo", inHomeArea: false, onMap: camp);
+
+            yield return TestContext.OneRareTick;
+
+            test.Check(test.IsTracked(corpse, home), "tracked on the map where it died");
+            test.Check(test.IsTracked(killedThere, camp), "a carcass on the second map is tracked on that map");
+            test.Check(!test.IsTracked(killedThere, home), "and not on the first");
+
+            // What a caravan or a shuttle does: the carcass leaves one map and appears on another.
+            corpse.DeSpawn();
+            GenSpawn.Spawn(corpse, test.FreeCell(inHomeArea: false, camp), camp);
+            test.Check(!test.IsTracked(corpse, home), "left the first map's list");
+            test.Check(test.IsTracked(corpse, camp), "joined the second map's list");
+            test.Check(!component.FirstVisitDone, "decided again on the new map");
+
+            yield return TestContext.OneRareTick;
+
+            test.Check(component.FirstVisitDone && test.IsTracked(corpse, camp), "decided on its first rare tick on the new map");
+
+            keeper.Destroy();
+            int homeCount = test.Tracker.TrackedCarcasses.Count;
+            MapParent campParent = camp.Parent;
+            Current.Game.DeinitAndRemoveMap(camp, notifyPlayer: false);
+            if (!campParent.Destroyed)
+            {
+                campParent.Destroy();
+            }
+
+            yield return TestContext.OneRareTick;
+
+            test.Check(!Find.Maps.Contains(camp), "the second map is gone");
+            test.Check(test.Tracker.TrackedCarcasses.Count == homeCount, "the first map's list is untouched");
         }
 
         private static IEnumerable<int> ThousandCarcasses(TestContext test)
@@ -236,6 +300,27 @@ namespace Itrium.Gleaner.Tests.InGame
                 }
             });
             test.Measure($"leaving and joining the list: {perPair:F0} ns per carcass");
+
+            // For comparison with the map component it replaced: the game finds a map component
+            // by walking the map's list of them; the last one in the list is the worst case.
+            Map map = test.Map;
+            MapComponent lastComponent = map.components[map.components.Count - 1];
+            System.Type lastType = lastComponent.GetType();
+            double perLookup = Timing.NanosecondsPer(passes * components.Count, () =>
+            {
+                for (int i = 0; i < passes * components.Count; i++)
+                {
+                    CarcassTracker.For(map);
+                }
+            });
+            double perComponentLookup = Timing.NanosecondsPer(passes * components.Count, () =>
+            {
+                for (int i = 0; i < passes * components.Count; i++)
+                {
+                    map.GetComponent(lastType);
+                }
+            });
+            test.Measure($"finding a map's list: {perLookup:F0} ns (finding a map component instead: up to {perComponentLookup:F0} ns across {map.components.Count} components); once per carcass appearing");
             test.Check(tracker.TrackedCarcasses.Distinct().Count() == tracker.TrackedCarcasses.Count, "no carcass listed twice after the churn");
 
             foreach (Corpse corpse in corpses)

@@ -13,7 +13,7 @@ namespace Itrium.Gleaner.Tests.InGame
 
         public Map Map => Find.CurrentMap;
 
-        public CarcassTracker Tracker => Map.GetComponent<CarcassTracker>();
+        public CarcassTracker Tracker => CarcassTracker.For(Map);
 
         public void Check(bool condition, string expectation)
         {
@@ -26,12 +26,12 @@ namespace Itrium.Gleaner.Tests.InGame
         public void Measure(string measurement) => TestSession.CurrentResult.Measure(measurement);
 
         /// <summary>An empty, standable cell, inside or outside the home area as asked.</summary>
-        public IntVec3 FreeCell(bool inHomeArea)
+        public IntVec3 FreeCell(bool inHomeArea, Map onMap = null)
         {
-            Map map = Map;
+            Map map = onMap ?? Map;
             if (!CellFinder.TryFindRandomCell(map, cell => IsFree(cell, map), out IntVec3 found))
             {
-                throw new System.InvalidOperationException("No free cell on the test map.");
+                throw new System.InvalidOperationException($"No free cell on {map}.");
             }
 
             map.areaManager.Home[found] = inHomeArea;
@@ -50,31 +50,36 @@ namespace Itrium.Gleaner.Tests.InGame
             return found;
         }
 
-        public Pawn Spawn(string pawnKind, IntVec3 cell, Faction faction = null)
+        public Pawn Spawn(string pawnKind, IntVec3 cell, Faction faction = null, Map onMap = null)
         {
             Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDef.Named(pawnKind), faction);
-            GenSpawn.Spawn(pawn, cell, Map);
+            GenSpawn.Spawn(pawn, cell, onMap ?? Map);
             return pawn;
         }
 
         public Corpse Kill(Pawn pawn)
         {
-            pawn.Kill(null);
+            // Some setups, such as a lethal dose of toxic buildup, kill the pawn already.
+            if (!pawn.Dead)
+            {
+                pawn.Kill(null);
+            }
+
             return pawn.Corpse;
         }
 
         /// <summary>A freshly killed wild animal of the given kind, outside or inside the home area.</summary>
-        public Corpse KillAnimal(string pawnKind, bool inHomeArea)
+        public Corpse KillAnimal(string pawnKind, bool inHomeArea, Map onMap = null)
         {
-            return Kill(Spawn(pawnKind, FreeCell(inHomeArea)));
+            return Kill(Spawn(pawnKind, FreeCell(inHomeArea, onMap), onMap: onMap));
         }
 
         public static CarcassComponent ComponentOf(Corpse corpse) => corpse?.GetComp<CarcassComponent>();
 
-        public bool IsTracked(Corpse corpse)
+        public bool IsTracked(Corpse corpse, Map onMap = null)
         {
             CarcassComponent component = ComponentOf(corpse);
-            return component != null && Tracker.TrackedCarcasses.Contains(component);
+            return component != null && CarcassTracker.For(onMap ?? Map).TrackedCarcasses.Contains(component);
         }
 
         public static bool IsForbidden(Corpse corpse) => corpse.IsForbidden(Faction.OfPlayer);
