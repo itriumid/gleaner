@@ -26,6 +26,7 @@ namespace Itrium.Gleaner.Tests.InGame
             new TestCase("By default, a wild death outside the home area is allowed on its first rare tick", AllowedOnFirstRareTick),
             new TestCase("With auto-allow off, a carcass stays forbidden and the alert lists it", AutoAllowOff),
             new TestCase("A carcass the player forbids after it was allowed is left alone", PlayerForbidsIt),
+            new TestCase("Saving and loading keeps the player's forbid, Gleaner's allow, and the game's forbid apart", PlayerForbidSurvivesLoading),
             new TestCase("A carcass waits while a predator eats it, then is allowed", WaitsForPredator),
             new TestCase("A carcass a predator forbids again is allowed once the predator is gone", PredatorForbidsAgain),
             new TestCase("A carcass waits while a hostile is near, then is allowed", WaitsForHostiles),
@@ -89,6 +90,56 @@ namespace Itrium.Gleaner.Tests.InGame
             test.Check(TestContext.IsForbidden(corpse), "still forbidden two rare ticks later: Gleaner never undoes the player's forbid");
             test.Check(!new Alert_CarcassesRotting().Collect(test.Settings).Contains(component), "the alert leaves it out");
             Clean(corpse);
+        }
+
+        private static IEnumerable<int> PlayerForbidSurvivesLoading(TestContext test)
+        {
+            test.Settings.recheckEveryRareTicks = 1;
+            Corpse forbiddenByPlayer = test.KillReachable("Muffalo");
+            TestContext.ComponentOf(forbiddenByPlayer).Visit(test.Settings);
+            forbiddenByPlayer.SetForbidden(true, warnOnFail: false);
+            TestContext.ComponentOf(forbiddenByPlayer).Visit(test.Settings);
+            test.Check(TestContext.ComponentOf(forbiddenByPlayer).Status == CarcassStatus.ForbiddenByPlayer, "marked forbidden by the player before saving");
+
+            Corpse allowedByGleaner = test.KillReachable("Muffalo");
+            TestContext.ComponentOf(allowedByGleaner).Visit(test.Settings);
+            test.Check(!TestContext.IsForbidden(allowedByGleaner), "allowed by Gleaner before saving");
+
+            // Forbidden by the game and not yet looked at when the game is saved.
+            Corpse forbiddenByGame = test.KillReachable("Muffalo");
+            test.Check(TestContext.IsForbidden(forbiddenByGame), "forbidden by the game before saving");
+
+            string playerId = forbiddenByPlayer.ThingID;
+            string gleanerId = allowedByGleaner.ThingID;
+            string gameId = forbiddenByGame.ThingID;
+
+            yield return TestSession.Reload;
+            yield return TestContext.OneRareTick * 2;
+
+            Corpse player = CorpseById(test, playerId);
+            Corpse gleaner = CorpseById(test, gleanerId);
+            Corpse game = CorpseById(test, gameId);
+            test.Check(player != null && gleaner != null && game != null, "all three carcasses are on the map after loading");
+            if (player == null || gleaner == null || game == null)
+            {
+                yield break;
+            }
+
+            test.Check(TestContext.IsForbidden(player), "the player's forbid is kept after loading");
+            test.Check(TestContext.ComponentOf(player).Status == CarcassStatus.ForbiddenByPlayer,
+                $"still marked forbidden by the player (was {TestContext.ComponentOf(player).Status})");
+            test.Check(!new Alert_CarcassesRotting().Collect(test.Settings).Contains(TestContext.ComponentOf(player)), "the alert still leaves it out");
+            test.Check(!TestContext.IsForbidden(gleaner), "a carcass Gleaner allowed stays allowed");
+            test.Check(!TestContext.IsForbidden(game), "a carcass the game forbade is allowed after loading, as before");
+            Clean(player);
+            Clean(gleaner);
+            Clean(game);
+        }
+
+        private static Corpse CorpseById(TestContext test, string thingId)
+        {
+            return test.Map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).OfType<Corpse>()
+                .FirstOrDefault(corpse => corpse.ThingID == thingId);
         }
 
         private static IEnumerable<int> WaitsForPredator(TestContext test)

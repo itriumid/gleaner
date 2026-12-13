@@ -31,7 +31,7 @@ namespace Itrium.Gleaner.Tests.InGame
             new TestCase("Insect and humanlike carcasses are tracked", InsectAndHumanlike),
             new TestCase("Mechanoid wrecks are never tracked", Mechanoid),
             new TestCase("A carcass moved to another map is tracked there, and a removed map takes its carcasses along", MovedBetweenMaps),
-            new TestCase("Saving and reloading rebuilds the list exactly, and the save holds no trace of Gleaner", SaveAndReload),
+            new TestCase("Saving and reloading rebuilds the list exactly, and the save holds no class of Gleaner's", SaveAndReload),
             new TestCase($"{StressCount} carcasses: timing", ThousandCarcasses),
         };
 
@@ -204,14 +204,15 @@ namespace Itrium.Gleaner.Tests.InGame
             test.Check(settled.SetEquals(expected), $"the list matches the one before saving ({settled.Count} against {expected.Count})");
             test.Check(settled.SetEquals(FreshCarcassIdsOnMap(test)), "the list matches every fresh carcass on the map");
 
-            // Nothing of Gleaner's is written into a save, so it can be added to or removed from
-            // a running game: the game logs an error for every saved class it can't find. The
+            // No class of Gleaner's is written into a save, so it can be added to or removed from
+            // a running game: the game logs an error for every saved class it can't find, but
+            // skips plain values nobody reads, such as the ones each carcass saves. The
             // test runner's own classes and the mod list in the save's header don't count.
             string save = File.ReadAllText(GenFilePaths.FilePathForSavedGame(TestSession.SaveName));
             string body = Regex.Replace(save, "<meta>.*?</meta>", string.Empty, RegexOptions.Singleline);
             MatchCollection traces = Regex.Matches(body, @"Itrium\.Gleaner\.(?!Tests\.)[A-Za-z.]*");
             test.Check(traces.Count == 0,
-                "the save holds no trace of Gleaner" + (traces.Count > 0 ? $" (found {string.Join(", ", traces.Cast<Match>().Select(match => match.Value).Distinct())})" : string.Empty));
+                "the save holds no class of Gleaner's" + (traces.Count > 0 ? $" (found {string.Join(", ", traces.Cast<Match>().Select(match => match.Value).Distinct())})" : string.Empty));
         }
 
         private static IEnumerable<int> MovedBetweenMaps(TestContext test)

@@ -20,7 +20,8 @@ costs. [`DESIGN.md`](DESIGN.md) describes all of it.
 Subscribe on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3855553297), or download `Gleaner.zip` from the
 [latest release](https://github.com/itriumid/gleaner/releases/latest/download/Gleaner.zip) and
 put its `Gleaner` folder in the game's `Mods` folder. Load order doesn't matter, and it can be added
-to or removed from a running save: it writes nothing into saves.
+to or removed from a running save: it saves only a few plain values on carcasses, which the game
+skips without it.
 
 ## Roadmap
 
