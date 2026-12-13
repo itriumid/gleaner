@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <Gleaner.Setting.WildAnimals.Label>Wild animals</Gleaner.Setting.WildAnimals.Label>
+  <Gleaner.Setting.WildAnimals.Does>Looks after carcasses of wild animals: auto-allow and the alert both cover them.</Gleaner.Setting.WildAnimals.Does>
+  <Gleaner.Setting.WildAnimals.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.WildAnimals.Runs>
+  <Gleaner.Setting.WildAnimals.Cost>Free.</Gleaner.Setting.WildAnimals.Cost>
+  <Gleaner.Setting.WildAnimals.Off>wild animal carcasses are left to the game.</Gleaner.Setting.WildAnimals.Off>
+  <Gleaner.Setting.ColonyAnimals.Label>Our own animals</Gleaner.Setting.ColonyAnimals.Label>
+  <Gleaner.Setting.ColonyAnimals.Does>Looks after carcasses of the colony's own animals. Off by default, because many players would rather bury a pet than butcher it.</Gleaner.Setting.ColonyAnimals.Does>
+  <Gleaner.Setting.ColonyAnimals.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.ColonyAnimals.Runs>
+  <Gleaner.Setting.ColonyAnimals.Cost>Free.</Gleaner.Setting.ColonyAnimals.Cost>
+  <Gleaner.Setting.ColonyAnimals.Off>your own animals' carcasses are left to the game.</Gleaner.Setting.ColonyAnimals.Off>
+  <Gleaner.Setting.Insects.Label>Insects</Gleaner.Setting.Insects.Label>
+  <Gleaner.Setting.Insects.Does>Looks after insect carcasses. Off by default: insect meat upsets most colonists.</Gleaner.Setting.Insects.Does>
+  <Gleaner.Setting.Insects.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.Insects.Runs>
+  <Gleaner.Setting.Insects.Cost>Free.</Gleaner.Setting.Insects.Cost>
+  <Gleaner.Setting.Insects.Off>insect carcasses are left to the game.</Gleaner.Setting.Insects.Off>
+  <Gleaner.Setting.Humanlikes.Label>Humanlikes</Gleaner.Setting.Humanlikes.Label>
+  <Gleaner.Setting.Humanlikes.Does>Looks after human and humanlike carcasses, which mostly matter to cannibal colonies or for leather.</Gleaner.Setting.Humanlikes.Does>
+  <Gleaner.Setting.Humanlikes.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.Humanlikes.Runs>
+  <Gleaner.Setting.Humanlikes.Cost>Free.</Gleaner.Setting.Humanlikes.Cost>
+  <Gleaner.Setting.Humanlikes.Off>humanlike carcasses are left to the game.</Gleaner.Setting.Humanlikes.Off>
+  <Gleaner.Setting.OtherCreatures.Label>Other creatures</Gleaner.Setting.OtherCreatures.Label>
+  <Gleaner.Setting.OtherCreatures.Does>Looks after carcasses that are neither animals, insects nor humanlikes: the game's own entities and creatures added by other mods. Off by default, since what they are for differs from mod to mod.</Gleaner.Setting.OtherCreatures.Does>
+  <Gleaner.Setting.OtherCreatures.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.OtherCreatures.Runs>
+  <Gleaner.Setting.OtherCreatures.Cost>Free.</Gleaner.Setting.OtherCreatures.Cost>
+  <Gleaner.Setting.OtherCreatures.Off>those carcasses are left to the game.</Gleaner.Setting.OtherCreatures.Off>
+  <Gleaner.Setting.SizeMeasure.Label>Measure size by</Gleaner.Setting.SizeMeasure.Label>
+  <Gleaner.Setting.SizeMeasure.Does>How the minimum size below is measured: body size (already stored on each species) or the meat butchering would give. Click to switch.</Gleaner.Setting.SizeMeasure.Does>
+  <Gleaner.Setting.SizeMeasure.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.SizeMeasure.Runs>
+  <Gleaner.Setting.SizeMeasure.Cost>Free for body size; Small for meat yield, which is a game calculation.</Gleaner.Setting.SizeMeasure.Cost>
+  <Gleaner.Setting.SizeMeasure.Off>not applicable: one of the two is always used.</Gleaner.Setting.SizeMeasure.Off>
+  <Gleaner.Setting.SizeMeasure.BodySize>Body size</Gleaner.Setting.SizeMeasure.BodySize>
+  <Gleaner.Setting.SizeMeasure.MeatYield>Meat yield</Gleaner.Setting.SizeMeasure.MeatYield>
+  <Gleaner.Setting.MinimumBodySize.Label>Minimum body size</Gleaner.Setting.MinimumBodySize.Label>
+  <Gleaner.Setting.MinimumBodySize.Does>Ignores carcasses smaller than this. For scale: a squirrel is 0.2, a deer 0.85, a muffalo 2.4. At 0, every size counts.</Gleaner.Setting.MinimumBodySize.Does>
+  <Gleaner.Setting.MinimumBodySize.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.MinimumBodySize.Runs>
+  <Gleaner.Setting.MinimumBodySize.Cost>Free.</Gleaner.Setting.MinimumBodySize.Cost>
+  <Gleaner.Setting.MinimumBodySize.Off>not a switch: set it to 0 to count every size.</Gleaner.Setting.MinimumBodySize.Off>
+  <Gleaner.Setting.MinimumMeatYield.Label>Minimum meat yield</Gleaner.Setting.MinimumMeatYield.Label>
+  <Gleaner.Setting.MinimumMeatYield.Does>Ignores carcasses that would give less meat than this when butchered. At 0, every carcass counts.</Gleaner.Setting.MinimumMeatYield.Does>
+  <Gleaner.Setting.MinimumMeatYield.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.MinimumMeatYield.Runs>
+  <Gleaner.Setting.MinimumMeatYield.Cost>Small.</Gleaner.Setting.MinimumMeatYield.Cost>
+  <Gleaner.Setting.MinimumMeatYield.Off>not a switch: set it to 0 to count every carcass.</Gleaner.Setting.MinimumMeatYield.Off>
+  <Gleaner.Setting.IgnoredSpecies.Label>Ignored species</Gleaner.Setting.IgnoredSpecies.Label>
+  <Gleaner.Setting.IgnoredSpecies.Does>Species Gleaner never touches nor mentions, whatever the other settings say. Find a species below and click Ignore.</Gleaner.Setting.IgnoredSpecies.Does>
+  <Gleaner.Setting.IgnoredSpecies.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.IgnoredSpecies.Runs>
+  <Gleaner.Setting.IgnoredSpecies.Cost>Free.</Gleaner.Setting.IgnoredSpecies.Cost>
+  <Gleaner.Setting.IgnoredSpecies.Off>an empty list ignores nothing.</Gleaner.Setting.IgnoredSpecies.Off>
+  <Gleaner.Setting.AutoAllow.Label>Allow carcasses the game forbids</Gleaner.Setting.AutoAllow.Label>
+  <Gleaner.Setting.AutoAllow.Does>Outside the home area the game forbids every carcass it didn't see the colony order (a hunt or a slaughter), so nobody hauls or butchers them. This allows them again once they pass the checks below. A carcass you forbid yourself is never touched.</Gleaner.Setting.AutoAllow.Does>
+  <Gleaner.Setting.AutoAllow.Runs>once per carcass, on its first rare tick (a few seconds after it appears), then on each recheck while it waits</Gleaner.Setting.AutoAllow.Runs>
+  <Gleaner.Setting.AutoAllow.Cost>Tiny, plus the checks below.</Gleaner.Setting.AutoAllow.Cost>
+  <Gleaner.Setting.AutoAllow.Off>carcasses stay forbidden until you allow them; the alert still lists them.</Gleaner.Setting.AutoAllow.Off>
+  <Gleaner.Setting.SkipFogged.Label>Skip unexplored areas</Gleaner.Setting.SkipFogged.Label>
+  <Gleaner.Setting.SkipFogged.Does>Leaves carcasses in unexplored (fogged) areas forbidden, so colonists aren't sent into places nobody has seen.</Gleaner.Setting.SkipFogged.Does>
+  <Gleaner.Setting.SkipFogged.Runs>once per carcass, then on each recheck while it waits</Gleaner.Setting.SkipFogged.Runs>
+  <Gleaner.Setting.SkipFogged.Cost>Free.</Gleaner.Setting.SkipFogged.Cost>
+  <Gleaner.Setting.SkipFogged.Off>carcasses in unexplored areas are allowed too.</Gleaner.Setting.SkipFogged.Off>
+  <Gleaner.Setting.OnlyInsideArea.Label>Only inside an area</Gleaner.Setting.OnlyInsideArea.Label>
+  <Gleaner.Setting.OnlyInsideArea.Does>Allows carcasses only inside the area named below, which you paint yourself in the Areas menu: for example hunting grounds. Until an area with that name exists on a map, that map allows carcasses anywhere.</Gleaner.Setting.OnlyInsideArea.Does>
+  <Gleaner.Setting.OnlyInsideArea.Runs>once per carcass, then on each recheck while it waits</Gleaner.Setting.OnlyInsideArea.Runs>
+  <Gleaner.Setting.OnlyInsideArea.Cost>Free.</Gleaner.Setting.OnlyInsideArea.Cost>
+  <Gleaner.Setting.OnlyInsideArea.Off>carcasses are allowed anywhere on the map.</Gleaner.Setting.OnlyInsideArea.Off>
+  <Gleaner.Setting.AreaName.Label>Area name</Gleaner.Setting.AreaName.Label>
+  <Gleaner.Setting.AreaName.Does>The exact name of the area to use, as it appears in the Areas menu.</Gleaner.Setting.AreaName.Does>
+  <Gleaner.Setting.AreaName.Runs>when a carcass is checked</Gleaner.Setting.AreaName.Runs>
+  <Gleaner.Setting.AreaName.Cost>Free.</Gleaner.Setting.AreaName.Cost>
+  <Gleaner.Setting.AreaName.Off>not a switch: the area check above turns it on and off.</Gleaner.Setting.AreaName.Off>
+  <Gleaner.Setting.WaitForPredators.Label>Wait for predators to finish</Gleaner.Setting.WaitForPredators.Label>
+  <Gleaner.Setting.WaitForPredators.Does>Holds back a carcass while a wild predator is eating it. A wild predator forbids its kill again when it starts eating, and eats until it is nearly full, so allowing it early is often undone; a predator robbed of its meal also stays hungry and may hunt your animals next.</Gleaner.Setting.WaitForPredators.Does>
+  <Gleaner.Setting.WaitForPredators.Runs>once per carcass, then on each recheck while a predator is eating</Gleaner.Setting.WaitForPredators.Runs>
+  <Gleaner.Setting.WaitForPredators.Cost>Tiny (looks at the 9 cells around the carcass).</Gleaner.Setting.WaitForPredators.Cost>
+  <Gleaner.Setting.WaitForPredators.Off>carcasses are allowed at once, and a predator may forbid them again.</Gleaner.Setting.WaitForPredators.Off>
+  <Gleaner.Setting.WaitForHostiles.Label>Wait for hostiles to leave</Gleaner.Setting.WaitForHostiles.Label>
+  <Gleaner.Setting.WaitForHostiles.Does>Holds back a carcass while an enemy or a manhunting animal is within the radius below, so colonists aren't sent toward danger.</Gleaner.Setting.WaitForHostiles.Does>
+  <Gleaner.Setting.WaitForHostiles.Runs>once per carcass, then on each recheck while it waits</Gleaner.Setting.WaitForHostiles.Runs>
+  <Gleaner.Setting.WaitForHostiles.Cost>Small (goes through the map's list of hostile targets).</Gleaner.Setting.WaitForHostiles.Cost>
+  <Gleaner.Setting.WaitForHostiles.Off>carcasses are allowed even with danger close by.</Gleaner.Setting.WaitForHostiles.Off>
+  <Gleaner.Setting.HostileRadius.Label>Hostile radius (cells)</Gleaner.Setting.HostileRadius.Label>
+  <Gleaner.Setting.HostileRadius.Does>How close an enemy has to be to the carcass to hold it back.</Gleaner.Setting.HostileRadius.Does>
+  <Gleaner.Setting.HostileRadius.Runs>with the check above</Gleaner.Setting.HostileRadius.Runs>
+  <Gleaner.Setting.HostileRadius.Cost>Free.</Gleaner.Setting.HostileRadius.Cost>
+  <Gleaner.Setting.HostileRadius.Off>not a switch: the check above turns it on and off.</Gleaner.Setting.HostileRadius.Off>
+  <Gleaner.Setting.RequireReachable.Label>Only if a colonist can reach it</Gleaner.Setting.RequireReachable.Label>
+  <Gleaner.Setting.RequireReachable.Does>Holds back carcasses no colonist can walk to, such as on an island or behind a locked door.</Gleaner.Setting.RequireReachable.Does>
+  <Gleaner.Setting.RequireReachable.Runs>once per carcass, only after every check above passed</Gleaner.Setting.RequireReachable.Runs>
+  <Gleaner.Setting.RequireReachable.Cost>Moderate, but the game caches the answer.</Gleaner.Setting.RequireReachable.Cost>
+  <Gleaner.Setting.RequireReachable.Off>unreachable carcasses are allowed too, though nobody can fetch them.</Gleaner.Setting.RequireReachable.Off>
+  <Gleaner.Setting.RecheckEveryRareTicks.Label>Recheck waiting carcasses every (seconds at normal speed)</Gleaner.Setting.RecheckEveryRareTicks.Label>
+  <Gleaner.Setting.RecheckEveryRareTicks.Does>How often a carcass held back by a check above is looked at again. The only setting that changes how often Gleaner does work.</Gleaner.Setting.RecheckEveryRareTicks.Does>
+  <Gleaner.Setting.RecheckEveryRareTicks.Runs>on the carcass's own rare tick, which the game already runs every 250 ticks</Gleaner.Setting.RecheckEveryRareTicks.Runs>
+  <Gleaner.Setting.RecheckEveryRareTicks.Cost>Tiny per recheck; shorter times recheck more often.</Gleaner.Setting.RecheckEveryRareTicks.Cost>
+  <Gleaner.Setting.RecheckEveryRareTicks.Off>not a switch: the shortest setting rechecks on every rare tick.</Gleaner.Setting.RecheckEveryRareTicks.Off>
+  <Gleaner.Setting.Alert.Label>Show the alert</Gleaner.Setting.Alert.Label>
+  <Gleaner.Setting.Alert.Does>A standing alert in the right-hand column listing carcasses that will rot before anyone uses them, soonest first. Clicking it jumps to each in turn; right-clicking goes backwards.</Gleaner.Setting.Alert.Does>
+  <Gleaner.Setting.Alert.Runs>the game asks for it every 24 frames; Gleaner reads what each carcass already decided</Gleaner.Setting.Alert.Runs>
+  <Gleaner.Setting.Alert.Cost>Small: a pass over the tracked carcasses, a few comparisons each.</Gleaner.Setting.Alert.Cost>
+  <Gleaner.Setting.Alert.Off>no alert; auto-allow keeps working silently.</Gleaner.Setting.Alert.Off>
+  <Gleaner.Setting.AlertWildDeaths.Label>Deaths the colony didn't cause</Gleaner.Setting.AlertWildDeaths.Label>
+  <Gleaner.Setting.AlertWildDeaths.Does>Shows carcasses from predators, disease, cold, fallout, disasters and anything else nobody ordered.</Gleaner.Setting.AlertWildDeaths.Does>
+  <Gleaner.Setting.AlertWildDeaths.Runs>with the alert</Gleaner.Setting.AlertWildDeaths.Runs>
+  <Gleaner.Setting.AlertWildDeaths.Cost>Free.</Gleaner.Setting.AlertWildDeaths.Cost>
+  <Gleaner.Setting.AlertWildDeaths.Off>those carcasses aren't listed.</Gleaner.Setting.AlertWildDeaths.Off>
+  <Gleaner.Setting.AlertOurKills.Label>Our own kills nobody hauled</Gleaner.Setting.AlertOurKills.Label>
+  <Gleaner.Setting.AlertOurKills.Does>Shows carcasses from hunting and slaughter that nobody has picked up yet.</Gleaner.Setting.AlertOurKills.Does>
+  <Gleaner.Setting.AlertOurKills.Runs>with the alert</Gleaner.Setting.AlertOurKills.Runs>
+  <Gleaner.Setting.AlertOurKills.Cost>Free.</Gleaner.Setting.AlertOurKills.Cost>
+  <Gleaner.Setting.AlertOurKills.Off>those carcasses aren't listed.</Gleaner.Setting.AlertOurKills.Off>
+  <Gleaner.Setting.AlertHostileLeftovers.Label>Raid and manhunter leftovers</Gleaner.Setting.AlertHostileLeftovers.Label>
+  <Gleaner.Setting.AlertHostileLeftovers.Does>Shows carcasses of enemies, and of animals that died manhunting or in another aggressive state, including enemies from other mods.</Gleaner.Setting.AlertHostileLeftovers.Does>
+  <Gleaner.Setting.AlertHostileLeftovers.Runs>with the alert</Gleaner.Setting.AlertHostileLeftovers.Runs>
+  <Gleaner.Setting.AlertHostileLeftovers.Cost>Free.</Gleaner.Setting.AlertHostileLeftovers.Cost>
+  <Gleaner.Setting.AlertHostileLeftovers.Off>those carcasses aren't listed.</Gleaner.Setting.AlertHostileLeftovers.Off>
+  <Gleaner.Setting.AlertInWarmStorage.Label>Carcasses in warm storage</Gleaner.Setting.AlertInWarmStorage.Label>
+  <Gleaner.Setting.AlertInWarmStorage.Does>Shows carcasses sitting in a stockpile or shelf that isn't cold enough to stop rot. Frozen carcasses are never listed.</Gleaner.Setting.AlertInWarmStorage.Does>
+  <Gleaner.Setting.AlertInWarmStorage.Runs>with the alert</Gleaner.Setting.AlertInWarmStorage.Runs>
+  <Gleaner.Setting.AlertInWarmStorage.Cost>Free.</Gleaner.Setting.AlertInWarmStorage.Cost>
+  <Gleaner.Setting.AlertInWarmStorage.Off>stored carcasses aren't listed, even when they are rotting.</Gleaner.Setting.AlertInWarmStorage.Off>
+  <Gleaner.Setting.AlertColonyAnimals.Label>Our own animals</Gleaner.Setting.AlertColonyAnimals.Label>
+  <Gleaner.Setting.AlertColonyAnimals.Does>Shows carcasses of the colony's own animals. Needs "Our own animals" on under Carcasses.</Gleaner.Setting.AlertColonyAnimals.Does>
+  <Gleaner.Setting.AlertColonyAnimals.Runs>with the alert</Gleaner.Setting.AlertColonyAnimals.Runs>
+  <Gleaner.Setting.AlertColonyAnimals.Cost>Free.</Gleaner.Setting.AlertColonyAnimals.Cost>
+  <Gleaner.Setting.AlertColonyAnimals.Off>your own animals' carcasses aren't listed.</Gleaner.Setting.AlertColonyAnimals.Off>
+  <Gleaner.Setting.AlertAlways.Label>Show as soon as nobody is dealing with it</Gleaner.Setting.AlertAlways.Label>
+  <Gleaner.Setting.AlertAlways.Does>Lists a carcass as soon as it is unclaimed, whatever time it has left. A carcass rots in about 2.5 days at normal temperatures.</Gleaner.Setting.AlertAlways.Does>
+  <Gleaner.Setting.AlertAlways.Runs>with the alert</Gleaner.Setting.AlertAlways.Runs>
+  <Gleaner.Setting.AlertAlways.Cost>Free.</Gleaner.Setting.AlertAlways.Cost>
+  <Gleaner.Setting.AlertAlways.Off>a carcass is listed only once it rots within the hours set below.</Gleaner.Setting.AlertAlways.Off>
+  <Gleaner.Setting.AlertWithinHours.Label>Show when rotting within (hours)</Gleaner.Setting.AlertWithinHours.Label>
+  <Gleaner.Setting.AlertWithinHours.Does>Lists a carcass only once it will rot within this many in-game hours.</Gleaner.Setting.AlertWithinHours.Does>
+  <Gleaner.Setting.AlertWithinHours.Runs>with the alert</Gleaner.Setting.AlertWithinHours.Runs>
+  <Gleaner.Setting.AlertWithinHours.Cost>Free.</Gleaner.Setting.AlertWithinHours.Cost>
+  <Gleaner.Setting.AlertWithinHours.Off>not a switch: the setting above turns it on and off.</Gleaner.Setting.AlertWithinHours.Off>
+  <Gleaner.Setting.UrgentWithinHours.Label>Urgent within (hours)</Gleaner.Setting.UrgentWithinHours.Label>
+  <Gleaner.Setting.UrgentWithinHours.Does>When a listed carcass will rot within this many in-game hours, the alert turns urgent: tinted, and the most urgent carcass is listed and visited first.</Gleaner.Setting.UrgentWithinHours.Does>
+  <Gleaner.Setting.UrgentWithinHours.Runs>with the alert</Gleaner.Setting.UrgentWithinHours.Runs>
+  <Gleaner.Setting.UrgentWithinHours.Cost>Free.</Gleaner.Setting.UrgentWithinHours.Cost>
+  <Gleaner.Setting.UrgentWithinHours.Off>not a switch: set it to 1 for almost never urgent.</Gleaner.Setting.UrgentWithinHours.Off>
+  <Gleaner.Setting.GroupSpecies.Label>Group the same species</Gleaner.Setting.GroupSpecies.Label>
+  <Gleaner.Setting.GroupSpecies.Does>Puts carcasses of one species waiting for the same reason on one line, such as "Deer ×2".</Gleaner.Setting.GroupSpecies.Does>
+  <Gleaner.Setting.GroupSpecies.Runs>while you hover over the alert</Gleaner.Setting.GroupSpecies.Runs>
+  <Gleaner.Setting.GroupSpecies.Cost>Free.</Gleaner.Setting.GroupSpecies.Cost>
+  <Gleaner.Setting.GroupSpecies.Off>one line per carcass.</Gleaner.Setting.GroupSpecies.Off>
+  <Gleaner.Setting.ShowReasons.Label>Show why each is waiting</Gleaner.Setting.ShowReasons.Label>
+  <Gleaner.Setting.ShowReasons.Does>Adds the reason nobody is dealing with each carcass, such as "predator eating" or "can't be reached", so you know what to do about it. It reads what the checks already recorded.</Gleaner.Setting.ShowReasons.Does>
+  <Gleaner.Setting.ShowReasons.Runs>while you hover over the alert</Gleaner.Setting.ShowReasons.Runs>
+  <Gleaner.Setting.ShowReasons.Cost>Free.</Gleaner.Setting.ShowReasons.Cost>
+  <Gleaner.Setting.ShowReasons.Off>only the species and the time left.</Gleaner.Setting.ShowReasons.Off>
+  <Gleaner.Setting.ShowMeatYield.Label>Show meat yield</Gleaner.Setting.ShowMeatYield.Label>
+  <Gleaner.Setting.ShowMeatYield.Does>Adds the meat each line would give when butchered.</Gleaner.Setting.ShowMeatYield.Does>
+  <Gleaner.Setting.ShowMeatYield.Runs>while you hover over the alert</Gleaner.Setting.ShowMeatYield.Runs>
+  <Gleaner.Setting.ShowMeatYield.Cost>Small: a game calculation per carcass shown.</Gleaner.Setting.ShowMeatYield.Cost>
+  <Gleaner.Setting.ShowMeatYield.Off>no meat amounts.</Gleaner.Setting.ShowMeatYield.Off>
+  <Gleaner.Setting.UrgentColor.Label>Urgent tint</Gleaner.Setting.UrgentColor.Label>
+  <Gleaner.Setting.UrgentColor.Does>The color the alert takes when it turns urgent. Urgent carcasses also come first and say how long they have, so color is never the only sign.</Gleaner.Setting.UrgentColor.Does>
+  <Gleaner.Setting.UrgentColor.Runs>while the alert is drawn</Gleaner.Setting.UrgentColor.Runs>
+  <Gleaner.Setting.UrgentColor.Cost>Free.</Gleaner.Setting.UrgentColor.Cost>
+  <Gleaner.Setting.UrgentColor.Off>not a switch: the critical style below replaces it.</Gleaner.Setting.UrgentColor.Off>
+  <Gleaner.Setting.HighPriorityWhenUrgent.Label>Raise to high priority when urgent</Gleaner.Setting.HighPriorityWhenUrgent.Label>
+  <Gleaner.Setting.HighPriorityWhenUrgent.Does>Moves the urgent alert up among the game's alerts. The game then bounces it and rings a bell every time it starts, and a mod can't turn that off.</Gleaner.Setting.HighPriorityWhenUrgent.Does>
+  <Gleaner.Setting.HighPriorityWhenUrgent.Runs>with the alert</Gleaner.Setting.HighPriorityWhenUrgent.Runs>
+  <Gleaner.Setting.HighPriorityWhenUrgent.Cost>Free.</Gleaner.Setting.HighPriorityWhenUrgent.Cost>
+  <Gleaner.Setting.HighPriorityWhenUrgent.Off>the alert stays at normal priority and starts quietly.</Gleaner.Setting.HighPriorityWhenUrgent.Off>
+  <Gleaner.Setting.CriticalStyleWhenUrgent.Label>Use the red critical style when urgent</Gleaner.Setting.CriticalStyleWhenUrgent.Label>
+  <Gleaner.Setting.CriticalStyleWhenUrgent.Does>Gives the urgent alert the game's pulsing red background. The game keeps red for things like a colonist needing rescue, so this is off by default.</Gleaner.Setting.CriticalStyleWhenUrgent.Does>
+  <Gleaner.Setting.CriticalStyleWhenUrgent.Runs>while the alert is drawn</Gleaner.Setting.CriticalStyleWhenUrgent.Runs>
+  <Gleaner.Setting.CriticalStyleWhenUrgent.Cost>Free.</Gleaner.Setting.CriticalStyleWhenUrgent.Cost>
+  <Gleaner.Setting.CriticalStyleWhenUrgent.Off>the urgent tint above is used.</Gleaner.Setting.CriticalStyleWhenUrgent.Off>
+  <Gleaner.Reason.New>just appeared</Gleaner.Reason.New>
+  <Gleaner.Reason.NotOurs>not covered by the settings</Gleaner.Reason.NotOurs>
+  <Gleaner.Reason.Claimed>a colonist is on the way</Gleaner.Reason.Claimed>
+  <Gleaner.Reason.AllowedNoHauler>allowed, nobody hauling yet</Gleaner.Reason.AllowedNoHauler>
+  <Gleaner.Reason.InWarmStorage>stored, but not cold enough</Gleaner.Reason.InWarmStorage>
+  <Gleaner.Reason.Forbidden>forbidden (auto-allow is off)</Gleaner.Reason.Forbidden>
+  <Gleaner.Reason.ForbiddenByPlayer>forbidden by you</Gleaner.Reason.ForbiddenByPlayer>
+  <Gleaner.Reason.WaitingPredator>a predator is eating it</Gleaner.Reason.WaitingPredator>
+  <Gleaner.Reason.WaitingHostiles>hostiles nearby</Gleaner.Reason.WaitingHostiles>
+  <Gleaner.Reason.InFog>in an unexplored area</Gleaner.Reason.InFog>
+  <Gleaner.Reason.OutsideArea>outside your area</Gleaner.Reason.OutsideArea>
+  <Gleaner.Reason.Unreachable>no colonist can reach it</Gleaner.Reason.Unreachable>
+  <Gleaner.Settings.Category>Gleaner: Carcasses &amp; Corpses</Gleaner.Settings.Category>
+  <Gleaner.Settings.CostLegend>Every setting's tooltip says what it does, when it runs, what it costs and what happens when it's off. Costs: Free (no work during play), Tiny (one cheap check per carcass), Small (a lookup per carcass), Moderate (pathfinding or searching, cached by the game).</Gleaner.Settings.CostLegend>
+  <Gleaner.Settings.Reset>Reset to defaults</Gleaner.Settings.Reset>
+  <Gleaner.Settings.Remove>Remove</Gleaner.Settings.Remove>
+  <Gleaner.Settings.Ignore>Ignore</Gleaner.Settings.Ignore>
+  <Gleaner.Settings.FindSpecies>Find a species to ignore</Gleaner.Settings.FindSpecies>
+  <Gleaner.Settings.Change>Change</Gleaner.Settings.Change>
+  <Gleaner.Settings.GameDefault>Reset color</Gleaner.Settings.GameDefault>
+  <Gleaner.Section.Carcasses>Carcasses</Gleaner.Section.Carcasses>
+  <Gleaner.Section.AutoAllow>Auto-allow</Gleaner.Section.AutoAllow>
+  <Gleaner.Section.Alert>Alert</Gleaner.Section.Alert>
+  <Gleaner.Tip.Runs>Runs: {0}</Gleaner.Tip.Runs>
+  <Gleaner.Tip.Cost>Cost: {0}</Gleaner.Tip.Cost>
+  <Gleaner.Tip.Off>Off: {0}</Gleaner.Tip.Off>
+  <Gleaner.Alert.Label>Carcasses rotting ({0})</Gleaner.Alert.Label>
+  <Gleaner.Alert.Intro>These carcasses will rot before anyone uses them.</Gleaner.Alert.Intro>
+  <Gleaner.Alert.RotsIn>rots in {0}</Gleaner.Alert.RotsIn>
+  <Gleaner.Alert.Meat>{0} meat</Gleaner.Alert.Meat>
+  <Gleaner.Alert.Click>Click to jump to the most urgent; click again for the next.</Gleaner.Alert.Click>
+</LanguageData>
