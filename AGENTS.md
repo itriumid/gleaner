@@ -80,13 +80,26 @@ conventions above.
 
 ## This repository
 
-<!--
-  Repository-specific instructions go here and are owned by this repository. Nothing syncs
-  this file back to the handbook, so edit freely. Good things to put here:
-    - what this project is, and its stack
-    - build, test and lint commands, and which of them to run before calling a change done
-    - known gotchas specific to this codebase
-  Anything that would apply to every repository belongs in the handbook instead.
--->
+Gleaner: Carcasses & Corpses (`itrium.gleaner`), a RimWorld 1.7 mod written in C#. Its
+design, settings and their costs are in `DESIGN.md`; read it before changing behavior.
 
-_To be filled in._
+- **Build:** `dotnet build Source/Gleaner.csproj -c Release` (output in `1.7/Assemblies/`). Run
+  it before calling a change done; warnings are errors. On macOS the Steam install is found
+  automatically; elsewhere pass `-p:RimWorldManagedPath=<folder with Assembly-CSharp.dll>`.
+  Homebrew's .NET needs `DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec`.
+- **Performance comes first.** No map scans, no per-frame work, no timers where a game event or
+  the corpse's own rare tick will do. State what any new work costs.
+- **No Harmony patches.** Use the game's extension points (components, map components, alerts,
+  mod settings). A patch needs the owner's agreement first.
+- **Every setting gets a tooltip** saying what it does, what triggers it, its cost, and what
+  happens when it is off.
+- **Never commit or ship the game's assemblies** (`Assembly-CSharp.dll`, `UnityStubs.dll` and
+  the rest). RimWorld's license forbids sharing them.
+- **No donation links or calls to action inside the mod** (game, settings, tooltips): RimWorld's
+  license forbids them. They belong on the Workshop page and in the README only.
+- **No "RimWorld" in names** of the mod, the repository or pages; descriptions may say it is a
+  RimWorld mod.
+- **Same behavior on every system and device.** Plain managed C# only, exact-case file names, the
+  game's own paths, formatting and widgets.
+- Running the game with the mod enabled changes the owner's mod list and can touch real saves.
+  Ask before launching it.
