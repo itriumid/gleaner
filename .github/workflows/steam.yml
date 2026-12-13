@@ -66,7 +66,11 @@ jobs:
             echo "::error::The release has no About/PublishedFileId.txt. Upload the mod once from the game, commit the file, and release again."
             exit 1
           fi
-          id=$(tr -d '[:space:]\357\273\277' < "$file")
+          # Only a byte order mark and whitespace around the number are dropped: "123\n456" is
+          # rejected rather than read as 123456, another item's number.
+          id=$(sed '1s/^\xEF\xBB\xBF//' "$file")
+          id="${id#"${id%%[![:space:]]*}"}"
+          id="${id%"${id##*[![:space:]]}"}"
           if ! [[ "$id" =~ ^[0-9]+$ ]]; then
             echo "::error::About/PublishedFileId.txt should hold only the Workshop item's number, not '$id'."
             exit 1

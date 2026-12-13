@@ -27,7 +27,9 @@ if [ ! -x "$game_app/Contents/MacOS/RimWorld" ]; then
   exit 2
 fi
 
-if pgrep -f "$game_app/Contents/MacOS/RimWorld" > /dev/null; then
+# pgrep reads a pattern, so characters such as the brackets in "RimWorld (test)" are escaped.
+game_pattern=$(printf '%s' "$game_app/Contents/MacOS/RimWorld" | sed 's/[][\.*^$(){}?+|]/\\&/g')
+if pgrep -f "$game_pattern" > /dev/null; then
   echo "error: RimWorld is already running; close it first." >&2
   exit 2
 fi
@@ -56,6 +58,17 @@ remove_links() {
   for link in "${cleanup[@]+"${cleanup[@]}"}"; do rm -f "$link"; done
 }
 trap remove_links EXIT
+# Stopped early (Control-C, or a timeout from outside): close this run's game first, so the
+# next run isn't refused for a game left running, then the links go on exit.
+game=""
+stop() {
+  if [ -n "$game" ] && kill -0 "$game" 2> /dev/null; then
+    kill "$game" 2> /dev/null || true
+    wait "$game" 2> /dev/null || true
+  fi
+  exit 130
+}
+trap stop INT TERM
 link_mod Gleaner "$repository"
 link_mod GleanerTestRunner "$repository/Tests/InGame"
 
