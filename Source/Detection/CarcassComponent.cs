@@ -8,9 +8,14 @@ namespace Itrium.Gleaner.Detection
 {
     /// <summary>
     /// Rides along on a corpse and tells its map's <see cref="CarcassTracker"/> when the corpse
-    /// appears and leaves. Neither saves anything, so a save holds no trace of the mod: it can be
-    /// added to or removed from a running save, and after loading every corpse spawns again and
-    /// registers itself.
+    /// appears and leaves. After loading, every corpse spawns again and registers itself.
+    /// <para>
+    /// The only thing saved is what can't be worked out again after loading: whether Gleaner meant
+    /// the carcass to be allowed, and whether the player forbade it (or a predator was eating it).
+    /// They are plain values on the corpse, written only when set, so a save holds no class of
+    /// Gleaner's: without Gleaner, the game skips them, and it can still be added to or removed
+    /// from a running save.
+    /// </para>
     /// <para>
     /// On the corpse's rare tick, which the game already runs every 250 ticks to rot it, it makes
     /// Gleaner's decision: what the carcass is, whether to allow it, and what the alert should say.
@@ -39,6 +44,14 @@ namespace Itrium.Gleaner.Detection
         /// a death the colony didn't cause, which the alert covers by default too.
         /// </summary>
         private bool diedHostile;
+
+        /// <summary>
+        /// Loaded from a save, and used on the first visit after loading in place of judging the
+        /// carcass afresh: a forbidden carcass alone can't tell the game's forbid from the player's.
+        /// </summary>
+        private bool savedMeantToBeAllowed;
+
+        private CarcassStatus savedStatus = CarcassStatus.New;
 
         public bool IsTracked => trackedIndex >= 0;
 
@@ -105,6 +118,30 @@ namespace Itrium.Gleaner.Detection
             CarcassTracker.For(parent.Map).Register(this);
         }
 
+        public override void PostExposeData()
+        {
+            base.PostExposeData();
+            bool meantToBeAllowed = MeantToBeAllowed;
+            CarcassStatus kept = Status == CarcassStatus.ForbiddenByPlayer || Status == CarcassStatus.WaitingPredator
+                ? Status
+                : CarcassStatus.New;
+            if (Scribe.mode == LoadSaveMode.Saving && !FirstVisitDone)
+            {
+                // Saved again before its first visit since loading: keep what was loaded.
+                meantToBeAllowed = savedMeantToBeAllowed;
+                kept = savedStatus;
+            }
+
+            // Written only when they differ from the defaults, so most carcasses write nothing.
+            Scribe_Values.Look(ref meantToBeAllowed, "gleanerMeantToBeAllowed", false);
+            Scribe_Values.Look(ref kept, "gleanerStatus", CarcassStatus.New);
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                savedMeantToBeAllowed = meantToBeAllowed;
+                savedStatus = kept;
+            }
+        }
+
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
             base.PostDeSpawn(map, mode);
@@ -158,8 +195,10 @@ namespace Itrium.Gleaner.Detection
                 bool forbidden = corpse.IsForbidden(Faction.OfPlayer);
                 Kind = CarcassFacts.KindOf(pawn);
                 Origin = CarcassFacts.OriginOf(pawn, corpse.Map, corpse.Position, forbidden, diedHostile);
-                MeantToBeAllowed = !forbidden;
-                Status = CarcassStatus.New;
+                MeantToBeAllowed = savedMeantToBeAllowed || !forbidden;
+                Status = savedStatus;
+                savedMeantToBeAllowed = false;
+                savedStatus = CarcassStatus.New;
             }
 
             if (Status == CarcassStatus.New)
