@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-13T12:22:43.426Z",
+        "reason": "Itrium brand typeface, chosen by the owner for every Itrium site (2026-10-12); itrium.id DESIGN.md's One Typeface Rule"
+      }
+    ]
+  },
+  "stalenessCheck": false
+}

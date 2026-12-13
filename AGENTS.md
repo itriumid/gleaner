@@ -106,6 +106,12 @@ design, settings and their costs are in `DESIGN.md`; read it before changing beh
   license forbids them. They belong on the Workshop page and in the README only.
 - **No "RimWorld" in names** of the mod, the repository or pages; descriptions may say it is a
   RimWorld mod.
+- **Visual work** (the Workshop preview image, anything drawn) follows Itrium's Rhodonite world in
+  the website repository's `DESIGN.md`, through the impeccable skill. This repository's `DESIGN.md`
+  is the mod's behavior design, not a visual design system, so impeccable's checks of it as one
+  (missing colors or typography, its size, a path that exists only after the first Workshop upload)
+  don't apply, and its start-of-session check is off in `.impeccable/config.json`. The preview
+  image's brief is `.impeccable/surfaces/about-preview-png.md`.
 - **Same behavior on every system and device.** Plain managed C# only, exact-case file names, the
   game's own paths, formatting and widgets.
 - Launching the game outside the test script uses the owner's own saves, settings and mod list.
