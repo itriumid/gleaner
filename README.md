@@ -4,10 +4,9 @@ A RimWorld mod for carcasses that rot because nobody noticed them: a warg kills 
 edge of the map, a hunter gets drafted before hauling the kill, a manhunter pack leaves fifteen
 bodies behind. Gleaner notices for you.
 
-**Not released yet.** Version 0.1.0 is built and tested: Gleaner allows the carcasses the game
-forbids once it is safe to fetch them, and a standing alert lists the ones about to rot, soonest
-first, with the reason nobody is dealing with each. Every setting says what it does and what it
-costs. [`DESIGN.md`](DESIGN.md) describes all of it.
+Gleaner allows the carcasses the game forbids once it is safe to fetch them, and a standing alert
+lists the ones about to rot, soonest first, with the reason nobody is dealing with each. Every
+setting says what it does and what it costs. [`DESIGN.md`](DESIGN.md) describes all of it.
 
 - RimWorld 1.7 and later only, with [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077).
 - Load order doesn't matter beyond loading after Harmony, which the game sorts itself. Gleaner's one
@@ -27,6 +26,8 @@ values on carcasses, which the game skips without it.
 
 - **0.1.0**, the first release: carcass detection, auto-allow with its filters, the alert, and a
   settings window where every setting says what it costs.
+- **0.1.1**: a carcass the player forbade stays forbidden after loading a save, and an error in
+  one kind of carcass is logged once instead of once per body.
 - **0.2.0**: optional notifications and statistics: a message per carcass, letters for the ones
   worth stopping for, and a count of carcasses lost to rot.
 
