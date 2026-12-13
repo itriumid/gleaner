@@ -210,14 +210,14 @@ The [milestones](https://github.com/itriumid/gleaner/milestones) are the source 
 
 ## Settings window
 
-- Sections in this order: Carcasses, Auto-allow, Alert, then in 0.2.0 Notifications (the choice, messages, letters) and Statistics.
+- Three parts, top to bottom: tabs, the open tab's settings, and an explanation of the setting under the mouse. The tabs, in this order: Carcasses, Auto-allow, Alert, then in 0.2.0 Notifications (the choice, messages, letters) and Statistics. "Reset to defaults" sits at the right of the tabs.
 - **Carcasses** is shared by every feature: which kinds count (wild animals on; our own animals, insects, humanlikes and other creatures off), the species ignore list (found by typing part of a name), and the minimum size with its measure. "Other creatures" covers the game's own entities and creatures from other mods, whose purpose differs from mod to mod.
-- A master switch at the top of every section, and one "Reset to defaults" button. Changing the settings has every carcass run its checks again on its next rare tick; a carcass the player forbade stays forbidden.
-- The window scrolls and its sections collapse, so it fits a 1280 by 800 handheld screen at a high interface scale.
+- A master switch at the top of every tab, and one "Reset to defaults" button. Changing the settings has every carcass run its checks again on its next rare tick; a carcass the player forbade stays forbidden.
+- The tab's settings scroll; the tabs and the explanation stay put. Tabs keep each list short, so it fits a 1280 by 800 handheld screen at a high interface scale. The in-game tests open the real window on every tab, fail on any error while it draws, and save a screenshot of each for review.
 
-### Tooltips
+### Explanations
 
-Every setting gets a tooltip in the same four parts:
+Every setting explains itself in the same four parts. The explanation shows at the bottom of the window while the mouse is over the setting, not in a tooltip, so nothing covers the settings; its height fits the longest explanation, so it doesn't jump as the mouse moves:
 
 ```
 Hostiles nearby check
@@ -228,7 +228,7 @@ Cost: Small.
 Off: carcasses are allowed even with danger close by.
 ```
 
-The cost levels are explained once at the top of the window:
+While nothing is pointed at, the same place says how to read it and explains the cost levels:
 
 | Level    | Meaning                                         |
 | -------- | ----------------------------------------------- |
@@ -237,7 +237,7 @@ The cost levels are explained once at the top of the window:
 | Small    | A lookup per carcass, or a short repeated check |
 | Moderate | Pathfinding or searching, cached but real       |
 
-The predator check, as an example of a tooltip that explains a game behavior the player may not know:
+The predator check, as an example of an explanation that covers a game behavior the player may not know:
 
 ```
 Wait for predators to finish
@@ -249,7 +249,7 @@ Cost: Tiny (looks at the 9 cells around the carcass).
 Off: carcasses are allowed at once; a predator may forbid them again.
 ```
 
-The levels in this document are estimates. We set the final ones from profiling, not from guesses. All tooltip text lives in the translation files.
+The levels in this document are estimates. We set the final ones from profiling, not from guesses. All explanation text lives in the translation files.
 
 ## Every system and every device
 
@@ -271,7 +271,7 @@ RimWorld's license (`EULA.txt` in the game folder) sets the rules for mods, and 
 - **Mods must be free.** No selling, no advertisements, no paid features or early access.
 - **Donations are allowed, but only for our modding work in general.** A donation can never unlock or buy anything, such as a feature, a faster fix, or a vote on what comes next.
 - **Asking for donations must be unobtrusive.** No pressure and no nagging.
-- **Nothing inside the mod itself.** No donation link, no "support us" line, and no call to action of any kind in the game, the settings window or the tooltips. That includes links to our own website. Donation links go only on the Steam Workshop page, the GitHub repository (README and a `FUNDING.yml` once the channel exists) and the itrium.id page, kept low-key.
+- **Nothing inside the mod itself.** No donation link, no "support us" line, and no call to action of any kind in the game, the settings window, its explanations or the tooltips. That includes links to our own website. Donation links go only on the Steam Workshop page, the GitHub repository (README and a `FUNDING.yml` once the channel exists) and the itrium.id page, kept low-key.
 - **Required disclaimer.** Every place we publish the mod (Workshop page, README) carries Ludeon's exact wording:
   > Portions of the materials used to create this content/mod are trademarks and/or copyrighted works of Ludeon Studios Inc. All rights reserved by Ludeon. This content/mod is not official and is not endorsed by Ludeon.
 - **No "RimWorld" in our names.** The license forbids using Ludeon's marks, or anything confusingly similar, in a domain name, website name or other title. So the mod name, the repository name and any itrium.id page path avoid "RimWorld"; descriptions may say it is a RimWorld mod.

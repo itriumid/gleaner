@@ -98,12 +98,13 @@ design, settings and their costs are in `DESIGN.md`; read it before changing beh
   the corpse's own rare tick will do. State what any new work costs.
 - **No Harmony patches.** Use the game's extension points (components, map components, alerts,
   mod settings). A patch needs the owner's agreement first.
-- **Every setting gets a tooltip** saying what it does, what triggers it, its cost, and what
-  happens when it is off.
+- **Every setting explains itself** (at the bottom of the settings window, under the mouse):
+  what it does, what triggers it, its cost, and what happens when it is off.
 - **Never commit or ship the game's assemblies** (`Assembly-CSharp.dll`, `UnityStubs.dll` and
   the rest). RimWorld's license forbids sharing them.
-- **No donation links or calls to action inside the mod** (game, settings, tooltips): RimWorld's
-  license forbids them. They belong on the Workshop page and in the README only.
+- **No donation links or calls to action inside the mod** (game, settings, explanations,
+  tooltips): RimWorld's license forbids them. They belong on the Workshop page and in the README
+  only.
 - **No "RimWorld" in names** of the mod, the repository or pages; descriptions may say it is a
   RimWorld mod.
 - **Visual work** (the Workshop preview image, anything drawn) follows Itrium's Rhodonite world in

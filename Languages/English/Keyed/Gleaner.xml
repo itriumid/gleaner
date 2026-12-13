@@ -180,7 +180,8 @@
   <Gleaner.Reason.OutsideArea>outside your area</Gleaner.Reason.OutsideArea>
   <Gleaner.Reason.Unreachable>no colonist can reach it</Gleaner.Reason.Unreachable>
   <Gleaner.Settings.Category>Gleaner: Carcasses &amp; Corpses</Gleaner.Settings.Category>
-  <Gleaner.Settings.CostLegend>Every setting's tooltip says what it does, when it runs, what it costs and what happens when it's off. Costs: Free (no work during play), Tiny (one cheap check per carcass), Small (a lookup per carcass), Moderate (pathfinding or searching, cached by the game).</Gleaner.Settings.CostLegend>
+  <Gleaner.Settings.PointAtASetting>Point at a setting to see here what it does, when it runs, what it costs and what happens when it's off.</Gleaner.Settings.PointAtASetting>
+  <Gleaner.Settings.CostLegend>Costs: Free (no work during play), Tiny (one cheap check per carcass), Small (a lookup per carcass), Moderate (pathfinding or searching, cached by the game).</Gleaner.Settings.CostLegend>
   <Gleaner.Settings.Reset>Reset to defaults</Gleaner.Settings.Reset>
   <Gleaner.Settings.Remove>Remove</Gleaner.Settings.Remove>
   <Gleaner.Settings.Ignore>Ignore</Gleaner.Settings.Ignore>

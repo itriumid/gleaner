@@ -116,7 +116,8 @@ $active
 </ModsConfigData>
 XML
 
-# Silent, and in development mode so errors show in the log with their stack traces.
+# Silent, and in development mode so errors show in the log with their stack traces. The learning
+# helper is off, so it covers nothing in the screenshots the tests take.
 cat > "$data_folder/Config/Prefs.xml" << XML
 <?xml version="1.0" encoding="utf-8"?>
 <PrefsData>
@@ -127,8 +128,9 @@ cat > "$data_folder/Config/Prefs.xml" << XML
   <volumeAmbient>0</volumeAmbient>
   <runInBackground>True</runInBackground>
   <fullscreen>False</fullscreen>
-  <screenWidth>960</screenWidth>
-  <screenHeight>540</screenHeight>
+  <screenWidth>1280</screenWidth>
+  <screenHeight>800</screenHeight>
+  <adaptiveTrainingEnabled>False</adaptiveTrainingEnabled>
 </PrefsData>
 XML
 

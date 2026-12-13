@@ -35,7 +35,8 @@ namespace Itrium.Gleaner.Tests.InGame
             new TestCase("Where a carcass came from: our kills, hostile leftovers and other deaths", Origins),
             new TestCase("The alert lists carcasses soonest first, turns urgent, and follows its scope", AlertListsAndOrders),
             new TestCase("The alert's tooltip groups species and gives readable reasons", AlertTooltip),
-            new TestCase("Every setting has the four-part tooltip in English", EverySettingHasATooltip),
+            new TestCase("Every setting has the four-part explanation in English", EverySettingHasATooltip),
+            new TestCase("The settings window draws each tab without errors, and is captured for review", SettingsWindow),
             new TestCase($"{StressCount} carcasses: decisions and alert timing", ThousandCarcasses),
         };
 
@@ -336,6 +337,7 @@ namespace Itrium.Gleaner.Tests.InGame
                 {
                     string key = $"Gleaner.Setting.{setting}.{part}";
                     test.Check(key.CanTranslate(), $"{key} is in the English translation");
+                    test.Check(GleanerMod.Explanation(setting).Length > 0, $"{setting} has an explanation");
                 }
             }
 
@@ -345,6 +347,45 @@ namespace Itrium.Gleaner.Tests.InGame
             }
 
             yield break;
+        }
+
+        /// <summary>
+        /// Opens the real settings window on each tab. Any error while drawing fails the test, and
+        /// a screenshot of each tab lands in the test copy's screenshot folder for a look by eye.
+        /// </summary>
+        private static IEnumerable<int> SettingsWindow(TestContext test)
+        {
+            GleanerMod mod = LoadedModManager.GetMod<GleanerMod>();
+            test.Check(mod != null, "the game loaded Gleaner's settings");
+            if (mod == null)
+            {
+                yield break;
+            }
+
+            // The game picks a larger interface scale for a small window on a high-density screen,
+            // which leaves the window bigger than the screen. Captured at the scale most players
+            // use; put back afterwards.
+            float scaleBefore = Prefs.UIScale;
+            Prefs.UIScale = 1f;
+            Dialog_ModSettings window = new Dialog_ModSettings(mod);
+            Find.WindowStack.Add(window);
+            foreach (SettingsTab tab in System.Enum.GetValues(typeof(SettingsTab)))
+            {
+                GleanerMod.Tab = tab;
+                yield return 0;
+                yield return 0;
+                ScreenshotTaker.TakeNonSteamShot("gleaner-settings-" + tab);
+                yield return 0;
+                test.Check(Find.WindowStack.IsOpen(window), $"the window is still open on the {tab} tab");
+                float content = (float)typeof(GleanerMod).GetField("viewHeight", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(mod);
+                test.Check(content > 100f, $"the {tab} tab's settings form one scrolling column ({content} high)");
+            }
+
+            window.Close(doCloseSound: false);
+            Prefs.UIScale = scaleBefore;
+            GleanerMod.Tab = SettingsTab.Carcasses;
+            TestSession.Note("The settings window's screenshots are in " + GenFilePaths.ScreenshotFolderPath
+                + $" (screen {UnityEngine.Screen.width}x{UnityEngine.Screen.height}, interface scale {Prefs.UIScale}, window {UI.screenWidth}x{UI.screenHeight})");
         }
 
         private static IEnumerable<int> ThousandCarcasses(TestContext test)

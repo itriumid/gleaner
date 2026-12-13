@@ -15,13 +15,37 @@ namespace Itrium.Gleaner.Settings
     {
         private const float RowGap = 2f;
         private const int MaximumSpeciesMatches = 8;
+        private const float Padding = 10f;
+        private const float ResetButtonWidth = 160f;
+
+        /// <summary>Every setting the window shows, for sizing the explanation at the bottom.</summary>
+        private static readonly string[] AllSettings =
+        {
+            "WildAnimals", "ColonyAnimals", "Insects", "Humanlikes", "OtherCreatures", "SizeMeasure",
+            "MinimumMeatYield", "MinimumBodySize", "IgnoredSpecies", "AutoAllow", "SkipFogged",
+            "OnlyInsideArea", "AreaName", "WaitForPredators", "WaitForHostiles", "HostileRadius",
+            "RequireReachable", "RecheckEveryRareTicks", "Alert", "AlertWildDeaths", "AlertOurKills",
+            "AlertHostileLeftovers", "AlertInWarmStorage", "AlertColonyAnimals", "AlertAlways",
+            "AlertWithinHours", "UrgentWithinHours", "GroupSpecies", "ShowReasons", "ShowMeatYield",
+            "UrgentColor", "HighPriorityWhenUrgent", "CriticalStyleWhenUrgent",
+        };
 
         private static GleanerSettings settings;
 
-        private static readonly bool[] expanded = { true, true, true };
         private Vector2 scrollPosition;
-        private float viewHeight = 1200f;
+        private float viewHeight = 600f;
         private string speciesSearch = string.Empty;
+
+        // The setting under the mouse this frame, explained at the bottom of the window.
+        private string pointedAt;
+
+        // The explanation's height fits the longest one, so the panel doesn't jump while the mouse
+        // moves; measured again only when the window's width changes.
+        private float explanationWidth = -1f;
+        private float explanationHeight;
+
+        /// <summary>The open tab. Public so the in-game tests can open each one.</summary>
+        public static SettingsTab Tab { get; set; } = SettingsTab.Carcasses;
 
         public GleanerMod(ModContentPack content) : base(content)
         {
@@ -57,41 +81,78 @@ namespace Itrium.Gleaner.Settings
             }
         }
 
+        /// <summary>
+        /// Tabs at the top, the open tab's settings in the middle, and at the bottom an explanation
+        /// of the setting under the mouse: what it does, when it runs, its cost, and what happens
+        /// when it's off. No tooltips, so nothing covers the settings.
+        /// </summary>
         public override void DoSettingsWindowContents(Rect inRect)
         {
             GleanerSettings current = Settings;
-            Rect viewRect = new Rect(0f, 0f, inRect.width - 20f, viewHeight);
-            Widgets.BeginScrollView(inRect, ref scrollPosition, viewRect);
-            Listing_Standard listing = new Listing_Standard();
-            listing.Begin(viewRect);
+            pointedAt = null;
 
-            listing.Label("Gleaner.Settings.CostLegend".Translate());
-            if (listing.ButtonText("Gleaner.Settings.Reset".Translate(), widthPct: 0.3f))
+            if (Widgets.ButtonText(new Rect(inRect.xMax - ResetButtonWidth, inRect.y, ResetButtonWidth, TabDrawer.TabHeight - 2f), "Gleaner.Settings.Reset".Translate()))
             {
                 current.Reset();
                 speciesSearch = string.Empty;
             }
 
-            listing.GapLine();
-
-            if (Section(listing, 0, "Gleaner.Section.Carcasses"))
+            float textWidth = inRect.width - 2f * Padding;
+            if (textWidth != explanationWidth)
             {
-                DrawCarcasses(listing, current);
+                explanationWidth = textWidth;
+                explanationHeight = Text.CalcHeight(Hint(), textWidth);
+                foreach (string setting in AllSettings)
+                {
+                    explanationHeight = Mathf.Max(explanationHeight, Text.CalcHeight(Explanation(setting), textWidth));
+                }
+
+                explanationHeight += 2f * Padding;
             }
 
-            if (Section(listing, 1, "Gleaner.Section.AutoAllow"))
-            {
-                DrawAutoAllow(listing, current);
-            }
+            Rect explanationRect = new Rect(inRect.x, inRect.yMax - explanationHeight, inRect.width, explanationHeight);
+            Rect settingsRect = new Rect(inRect.x, inRect.y + TabDrawer.TabHeight, inRect.width, explanationRect.y - Padding - inRect.y - TabDrawer.TabHeight);
 
-            if (Section(listing, 2, "Gleaner.Section.Alert"))
+            Widgets.DrawMenuSection(settingsRect);
+            TabDrawer.DrawTabs(settingsRect, new List<TabRecord>
             {
-                DrawAlert(listing, current);
+                new TabRecord("Gleaner.Section.Carcasses".Translate(), () => Open(SettingsTab.Carcasses), Tab == SettingsTab.Carcasses),
+                new TabRecord("Gleaner.Section.AutoAllow".Translate(), () => Open(SettingsTab.AutoAllow), Tab == SettingsTab.AutoAllow),
+                new TabRecord("Gleaner.Section.Alert".Translate(), () => Open(SettingsTab.Alert), Tab == SettingsTab.Alert),
+            });
+
+            Rect scrollRect = settingsRect.ContractedBy(Padding);
+            Rect viewRect = new Rect(0f, 0f, scrollRect.width - 20f, Mathf.Max(viewHeight, scrollRect.height));
+            Widgets.BeginScrollView(scrollRect, ref scrollPosition, viewRect);
+            Listing_Standard listing = new Listing_Standard();
+            // Unbounded height: a listing that runs past its rect wraps into a second column,
+            // which would put the last settings out of sight instead of scrolling to them.
+            listing.Begin(new Rect(0f, 0f, viewRect.width, float.MaxValue));
+            switch (Tab)
+            {
+                case SettingsTab.Carcasses:
+                    DrawCarcasses(listing, current);
+                    break;
+                case SettingsTab.AutoAllow:
+                    DrawAutoAllow(listing, current);
+                    break;
+                default:
+                    DrawAlert(listing, current);
+                    break;
             }
 
             listing.End();
-            viewHeight = listing.CurHeight + 20f;
+            viewHeight = listing.CurHeight + Padding;
             Widgets.EndScrollView();
+
+            Widgets.DrawMenuSection(explanationRect);
+            Widgets.Label(explanationRect.ContractedBy(Padding), pointedAt != null ? Explanation(pointedAt) : Hint());
+        }
+
+        private void Open(SettingsTab tab)
+        {
+            Tab = tab;
+            scrollPosition = Vector2.zero;
         }
 
         private void DrawCarcasses(Listing_Standard listing, GleanerSettings current)
@@ -104,18 +165,23 @@ namespace Itrium.Gleaner.Settings
             listing.Gap(6f);
 
             bool byMeat = current.sizeMeasure == SizeMeasure.MeatYield;
-            if (listing.ButtonTextLabeledPct(Key("SizeMeasure", "Label"), Key("SizeMeasure", byMeat ? "MeatYield" : "BodySize"), 0.6f, tooltip: Tip("SizeMeasure")))
+            float top = listing.CurHeight;
+            if (listing.ButtonTextLabeledPct(Key("SizeMeasure", "Label"), Key("SizeMeasure", byMeat ? "MeatYield" : "BodySize"), 0.6f))
             {
                 current.sizeMeasure = byMeat ? SizeMeasure.BodySize : SizeMeasure.MeatYield;
             }
 
+            Track(listing, "SizeMeasure", top);
+            top = listing.CurHeight;
             if (byMeat)
             {
-                current.minimumMeatYield = Mathf.Round(listing.SliderLabeled(Key("MinimumMeatYield", "Label") + ": " + current.minimumMeatYield, current.minimumMeatYield, 0f, 200f, 0.6f, Tip("MinimumMeatYield")) / 5f) * 5f;
+                current.minimumMeatYield = Mathf.Round(listing.SliderLabeled(Key("MinimumMeatYield", "Label") + ": " + current.minimumMeatYield, current.minimumMeatYield, 0f, 200f, 0.6f) / 5f) * 5f;
+                Track(listing, "MinimumMeatYield", top);
             }
             else
             {
-                current.minimumBodySize = Mathf.Round(listing.SliderLabeled(Key("MinimumBodySize", "Label") + ": " + current.minimumBodySize.ToString("0.0#"), current.minimumBodySize, 0f, 3f, 0.6f, Tip("MinimumBodySize")) * 20f) / 20f;
+                current.minimumBodySize = Mathf.Round(listing.SliderLabeled(Key("MinimumBodySize", "Label") + ": " + current.minimumBodySize.ToString("0.0#"), current.minimumBodySize, 0f, 3f, 0.6f) * 20f) / 20f;
+                Track(listing, "MinimumBodySize", top);
             }
 
             listing.Gap(6f);
@@ -124,7 +190,9 @@ namespace Itrium.Gleaner.Settings
 
         private void DrawIgnoredSpecies(Listing_Standard listing, GleanerSettings current)
         {
-            listing.Label(Key("IgnoredSpecies", "Label"), tipSignal: new TipSignal(Tip("IgnoredSpecies")));
+            // The whole species list, its search and its matches are explained as one setting.
+            float top = listing.CurHeight;
+            listing.Label(Key("IgnoredSpecies", "Label"));
             for (int i = 0; i < current.ignoredSpecies.Count; i++)
             {
                 string defName = current.ignoredSpecies[i];
@@ -143,6 +211,7 @@ namespace Itrium.Gleaner.Settings
             listing.Gap(RowGap);
             if (speciesSearch.Length < 2)
             {
+                Track(listing, "IgnoredSpecies", top);
                 return;
             }
 
@@ -160,9 +229,11 @@ namespace Itrium.Gleaner.Settings
                     break;
                 }
             }
+
+            Track(listing, "IgnoredSpecies", top);
         }
 
-        private static void DrawAutoAllow(Listing_Standard listing, GleanerSettings current)
+        private void DrawAutoAllow(Listing_Standard listing, GleanerSettings current)
         {
             Check(listing, "AutoAllow", ref current.autoAllow);
             if (!current.autoAllow)
@@ -174,10 +245,11 @@ namespace Itrium.Gleaner.Settings
             Check(listing, "OnlyInsideArea", ref current.onlyInsideArea);
             if (current.onlyInsideArea)
             {
+                float top = listing.CurHeight;
                 Rect row = listing.GetRect(Text.LineHeight);
-                TooltipHandler.TipRegion(row, Tip("AreaName"));
                 Widgets.Label(row.LeftPart(0.6f), "    " + Key("AreaName", "Label"));
                 current.areaName = Widgets.TextField(row.RightPart(0.4f), current.areaName, 40);
+                Track(listing, "AreaName", top);
                 listing.Gap(RowGap);
             }
 
@@ -185,14 +257,14 @@ namespace Itrium.Gleaner.Settings
             Check(listing, "WaitForHostiles", ref current.waitForHostiles);
             if (current.waitForHostiles)
             {
-                current.hostileRadius = Mathf.RoundToInt(listing.SliderLabeled("    " + Key("HostileRadius", "Label") + ": " + current.hostileRadius, current.hostileRadius, 1f, 50f, 0.6f, Tip("HostileRadius")));
+                current.hostileRadius = Mathf.RoundToInt(Slider(listing, "HostileRadius", "    " + Key("HostileRadius", "Label") + ": " + current.hostileRadius, current.hostileRadius, 1f, 50f));
             }
 
             Check(listing, "RequireReachable", ref current.requireReachable);
-            current.recheckEveryRareTicks = Mathf.RoundToInt(listing.SliderLabeled(Key("RecheckEveryRareTicks", "Label") + ": " + ((current.recheckEveryRareTicks * GenTicks.TickRareInterval).TicksToSeconds().ToString("0.#")), current.recheckEveryRareTicks, 1f, 20f, 0.6f, Tip("RecheckEveryRareTicks")));
+            current.recheckEveryRareTicks = Mathf.RoundToInt(Slider(listing, "RecheckEveryRareTicks", Key("RecheckEveryRareTicks", "Label") + ": " + (current.recheckEveryRareTicks * GenTicks.TickRareInterval).TicksToSeconds().ToString("0.#"), current.recheckEveryRareTicks, 1f, 20f));
         }
 
-        private static void DrawAlert(Listing_Standard listing, GleanerSettings current)
+        private void DrawAlert(Listing_Standard listing, GleanerSettings current)
         {
             Check(listing, "Alert", ref current.alert);
             if (!current.alert)
@@ -210,10 +282,10 @@ namespace Itrium.Gleaner.Settings
             Check(listing, "AlertAlways", ref current.alertAlways);
             if (!current.alertAlways)
             {
-                current.alertWithinHours = Mathf.RoundToInt(listing.SliderLabeled("    " + Key("AlertWithinHours", "Label") + ": " + current.alertWithinHours, current.alertWithinHours, 1f, 60f, 0.6f, Tip("AlertWithinHours")));
+                current.alertWithinHours = Mathf.RoundToInt(Slider(listing, "AlertWithinHours", "    " + Key("AlertWithinHours", "Label") + ": " + current.alertWithinHours, current.alertWithinHours, 1f, 60f));
             }
 
-            current.urgentWithinHours = Mathf.RoundToInt(listing.SliderLabeled(Key("UrgentWithinHours", "Label") + ": " + current.urgentWithinHours, current.urgentWithinHours, 1f, 60f, 0.6f, Tip("UrgentWithinHours")));
+            current.urgentWithinHours = Mathf.RoundToInt(Slider(listing, "UrgentWithinHours", Key("UrgentWithinHours", "Label") + ": " + current.urgentWithinHours, current.urgentWithinHours, 1f, 60f));
             listing.Gap(6f);
 
             Check(listing, "GroupSpecies", ref current.groupSpecies);
@@ -221,8 +293,8 @@ namespace Itrium.Gleaner.Settings
             Check(listing, "ShowMeatYield", ref current.showMeatYield);
             listing.Gap(6f);
 
+            float colorTop = listing.CurHeight;
             Rect colorRow = listing.GetRect(Text.LineHeight + 4f);
-            TooltipHandler.TipRegion(colorRow, Tip("UrgentColor"));
             Widgets.Label(colorRow.LeftPart(0.6f), Key("UrgentColor", "Label"));
             Rect swatch = new Rect(colorRow.x + colorRow.width * 0.6f, colorRow.y + 2f, 40f, colorRow.height - 4f);
             Widgets.DrawBoxSolid(swatch, current.urgentColor);
@@ -238,6 +310,7 @@ namespace Itrium.Gleaner.Settings
                 current.urgentColor = GleanerSettings.DefaultUrgentColor;
             }
 
+            Track(listing, "UrgentColor", colorTop);
             listing.Gap(RowGap);
             Check(listing, "HighPriorityWhenUrgent", ref current.highPriorityWhenUrgent);
             Check(listing, "CriticalStyleWhenUrgent", ref current.criticalStyleWhenUrgent);
@@ -258,28 +331,34 @@ namespace Itrium.Gleaner.Settings
             };
         }
 
-        /// <summary>A section header the player can click to collapse its section.</summary>
-        private static bool Section(Listing_Standard listing, int index, string key)
+        private void Check(Listing_Standard listing, string setting, ref bool value)
         {
-            listing.Gap(6f);
-            Rect row = listing.GetRect(30f);
-            Text.Font = GameFont.Medium;
-            Widgets.Label(new Rect(row.x + 28f, row.y, row.width - 28f, row.height), key.Translate());
-            Text.Font = GameFont.Small;
-            GUI.DrawTexture(new Rect(row.x, row.y + 5f, 20f, 20f), expanded[index] ? TexButton.Collapse : TexButton.Reveal);
-            if (Widgets.ButtonInvisible(row))
-            {
-                expanded[index] = !expanded[index];
-            }
-
-            listing.Gap(4f);
-            return expanded[index];
+            float top = listing.CurHeight;
+            listing.CheckboxLabeled(Key(setting, "Label"), ref value);
+            Track(listing, setting, top);
+            listing.Gap(RowGap);
         }
 
-        private static void Check(Listing_Standard listing, string setting, ref bool value)
+        private float Slider(Listing_Standard listing, string setting, string label, float value, float min, float max)
         {
-            listing.CheckboxLabeled(Key(setting, "Label"), ref value, Tip(setting));
-            listing.Gap(RowGap);
+            float top = listing.CurHeight;
+            float result = listing.SliderLabeled(label, value, min, max, 0.6f);
+            Track(listing, setting, top);
+            return result;
+        }
+
+        /// <summary>
+        /// Marks the rows drawn since <paramref name="top"/> as one setting's: highlighted under the
+        /// mouse, and explained at the bottom of the window.
+        /// </summary>
+        private void Track(Listing_Standard listing, string setting, float top)
+        {
+            Rect rows = new Rect(0f, top, listing.ColumnWidth, listing.CurHeight - top);
+            if (Mouse.IsOver(rows))
+            {
+                Widgets.DrawHighlight(rows);
+                pointedAt = setting;
+            }
         }
 
         private static string Key(string setting, string part)
@@ -287,8 +366,14 @@ namespace Itrium.Gleaner.Settings
             return ("Gleaner.Setting." + setting + "." + part).Translate();
         }
 
-        /// <summary>The four-part tooltip every setting has: what it does, when it runs, its cost, and what happens when it is off.</summary>
-        private static string Tip(string setting)
+        /// <summary>What the window says while nothing is pointed at: how to read it, and the cost levels.</summary>
+        private static string Hint()
+        {
+            return "Gleaner.Settings.PointAtASetting".Translate() + "\n\n" + "Gleaner.Settings.CostLegend".Translate();
+        }
+
+        /// <summary>The four parts every setting explains: what it does, when it runs, its cost, and what happens when it is off.</summary>
+        public static string Explanation(string setting)
         {
             return Key(setting, "Label").Colorize(ColoredText.TipSectionTitleColor) + "\n" + Key(setting, "Does")
                 + "\n\n" + "Gleaner.Tip.Runs".Translate(Key(setting, "Runs"))
