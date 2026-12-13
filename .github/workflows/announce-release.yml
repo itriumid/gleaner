@@ -1,14 +1,16 @@
 name: Announce release
 
-# Publishing a release posts it in #releases on Itrium's Discord server: the notes, the
+# Publishing a release posts it on Itrium's Discord server, in #updates (every free thing we
+# make) and #mod-updates (our RimWorld mods): the notes, the
 # release's zip, and the Steam Workshop page once the mod has one. It notifies nobody. The message is built by
 # scripts/announce_release.py.
 #
 # Run it manually (Actions → Announce release → Run workflow) with a tag to post a release
 # again, for example after the first run failed.
 #
-# The DISCORD_RELEASES_WEBHOOK secret holds the webhook address of #releases. Set it with the
-# Discord portal's github-secret command, which hands the address to gh without showing it.
+# The DISCORD_RELEASES_WEBHOOK and DISCORD_MOD_UPDATES_WEBHOOK secrets hold the webhook addresses
+# of #updates and #mod-updates. Set them with the Discord portal's github-secret command, which
+# hands each address to gh without showing it.
 on:
   release:
     types: [published]
@@ -48,4 +50,5 @@ jobs:
       - name: Post it on Discord
         env:
           DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
+          DISCORD_MOD_UPDATES_WEBHOOK: ${{ secrets.DISCORD_MOD_UPDATES_WEBHOOK }}
         run: python3 scripts/announce_release.py "$RUNNER_TEMP/release.json"

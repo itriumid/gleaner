@@ -1,0 +1,32 @@
+name: Announce roadmap
+
+# A change to a milestone (Gleaner's roadmap) posts it in #mod-updates on Itrium's Discord server:
+# planned, updated, done, back in progress or dropped, with how many of its issues are done. Issues
+# moving between milestones don't post, so day-to-day work stays quiet. It notifies nobody. The
+# message is built by scripts/announce_roadmap.py.
+#
+# The DISCORD_MOD_UPDATES_WEBHOOK secret holds the webhook address of #mod-updates. Set it with the
+# Discord portal's github-secret command, which hands the address to gh without showing it.
+on:
+  milestone:
+    types: [created, edited, closed, opened, deleted]
+
+# Any `permissions:` block replaces the default token scopes, so grant per job.
+permissions: {}
+
+jobs:
+  announce:
+    name: Announce on Discord
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Post it on Discord
+        env:
+          DISCORD_MOD_UPDATES_WEBHOOK: ${{ secrets.DISCORD_MOD_UPDATES_WEBHOOK }}
+        run: python3 scripts/announce_roadmap.py "$GITHUB_EVENT_PATH"

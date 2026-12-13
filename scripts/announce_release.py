@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Posts a published release to Itrium's Discord server, in #releases.
+"""Posts a published release to Itrium's Discord server, in #updates and #mod-updates.
 
     python3 scripts/announce_release.py <release.json> [--dry-run]
 
 <release.json> is a GitHub release object: the event payload's `release` in a workflow, or
-`gh api repos/itriumid/gleaner/releases/tags/<tag>` by hand. The webhook address comes from
-the DISCORD_RELEASES_WEBHOOK environment variable and is never printed. With --dry-run, the
+`gh api repos/itriumid/gleaner/releases/tags/<tag>` by hand. The webhook addresses come from
+the DISCORD_RELEASES_WEBHOOK (#updates, every free thing Itrium makes) and
+DISCORD_MOD_UPDATES_WEBHOOK (#mod-updates, Itrium's RimWorld mods) environment variables and
+are never printed. With --dry-run, the
 message is printed instead of sent. Standard library only.
 
 It notifies nobody: the post is news, not a call to test. Run it from the repository's root:
@@ -125,10 +127,11 @@ def main():
     if arguments.dry_run:
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return
-    webhook = os.environ.get("DISCORD_RELEASES_WEBHOOK")
-    if not webhook:
-        sys.exit("DISCORD_RELEASES_WEBHOOK isn't set. See the comment at the top of the workflow.")
-    send(payload, webhook)
+    webhooks = [os.environ.get(name) for name in ("DISCORD_RELEASES_WEBHOOK", "DISCORD_MOD_UPDATES_WEBHOOK")]
+    if not all(webhooks):
+        sys.exit("DISCORD_RELEASES_WEBHOOK and DISCORD_MOD_UPDATES_WEBHOOK must both be set. See the comment at the top of the workflow.")
+    for webhook in webhooks:
+        send(payload, webhook)
     print(f"Announced {payload['embeds'][0]['title']} on Discord.")
 
 
