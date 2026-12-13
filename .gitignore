@@ -16,3 +16,4 @@ Tests/InGame/obj/
 Tests/InGame/1.7/
 .test-data/
 .test-game/
+.impeccable/mocks/
