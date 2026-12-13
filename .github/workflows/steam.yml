@@ -139,8 +139,10 @@ jobs:
             echo "::error::The steam environment has no STEAM_CONFIG_VDF secret; see the setup steps at the top of steam.yml."
             exit 1
           fi
-          mkdir -p "$RUNNER_TEMP/steamcmd/config"
-          base64 --decode <<< "$STEAM_CONFIG_VDF" > "$RUNNER_TEMP/steamcmd/config/config.vdf"
+          # On Linux, steamcmd keeps its data, the saved login included, in ~/Steam, not beside
+          # the program: a config.vdf next to steamcmd.sh is never read.
+          mkdir -p "$HOME/Steam/config"
+          base64 --decode <<< "$STEAM_CONFIG_VDF" > "$HOME/Steam/config/config.vdf"
 
       # The files, title, preview, description and change note are sent. Leaving out the
       # visibility keeps whatever is set on the Workshop page itself.
@@ -200,4 +202,4 @@ jobs:
 
       - name: Remove the Steam session
         if: always()
-        run: rm -f "$RUNNER_TEMP/steamcmd/config/config.vdf"
+        run: rm -f "$HOME/Steam/config/config.vdf"
