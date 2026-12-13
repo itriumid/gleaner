@@ -30,6 +30,13 @@ namespace Itrium.Gleaner.Detection
             base.PostSpawnSetup(respawningAfterLoad);
             rottable ??= parent.GetComp<CompRottable>();
             FirstVisitDone = false;
+
+            // A carcass that is already rotten, such as one in a save being loaded, can't be used.
+            if (rottable != null && rottable.Stage != RotStage.Fresh)
+            {
+                return;
+            }
+
             parent.Map.GetComponent<CarcassTracker>()?.Register(this);
         }
 
