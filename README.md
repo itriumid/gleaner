@@ -10,8 +10,8 @@ first, with the reason nobody is dealing with each. Every setting says what it d
 costs. [`DESIGN.md`](DESIGN.md) describes all of it.
 
 - RimWorld 1.7 and later only.
-- No Harmony patches: everything goes through the game's own extension points, so it is unlikely
-  to clash with other mods.
+- Load order doesn't matter: nothing Gleaner adds runs inside the game's own code during play, so
+  it is unlikely to clash with other mods.
 - Performance first: Gleaner reacts to corpses appearing and leaving, and never scans the map.
 - Free and open source, under the [MIT license](LICENSE).
 
@@ -39,7 +39,7 @@ no dates: a version is out when it's done and tested.
 moment it dies, with a chance equal to its toxic buildup, so an animal killed by fallout is almost
 always rotten already. A rotten carcass gives no meat, so there is nothing left to save: Gleaner
 leaves it alone instead of filling the alert. The rest of the game's rotting is untouched too:
-stopping it would take a Harmony patch on the game's death code, which Gleaner doesn't use. A
+stopping it would mean patching the game's death code, which Gleaner doesn't do. A
 carcass that stays fresh despite the buildup is handled like any other.
 
 ## Help and feedback

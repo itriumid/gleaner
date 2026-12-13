@@ -15,7 +15,7 @@
 - You decide what counts: wild animals by default; your own animals, insects, humanlikes and other creatures each have a switch, with a minimum size and species to ignore.
 - Every setting explains itself: what it does, when it runs, what it costs, and what happens when it's off.
 
-Performance first: about a quarter of a microsecond per carcass, no map scans, no Harmony patches (load order doesn't matter), and nothing in your saves that needs it, so it can be added to or removed from a running game.
+Performance first: about a quarter of a microsecond per carcass, and no map scans. Load order doesn't matter, and nothing in your saves needs it, so it can be added to or removed from a running game.
 
 Free and open source (MIT). Next, in 0.2.0: optional messages, letters and a count of carcasses lost to rot (https://github.com/itriumid/gleaner/milestones).
 
