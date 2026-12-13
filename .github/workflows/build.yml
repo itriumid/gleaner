@@ -38,6 +38,11 @@ jobs:
       - name: Build
         run: dotnet build Source/Gleaner.csproj -c Release
 
+      # The in-game tests need the game, so they run locally (scripts/test-in-game.sh); here the
+      # test runner is only compiled, so a change to Gleaner can't silently break it.
+      - name: Build the in-game test runner
+        run: dotnet build Tests/InGame/Gleaner.Tests.InGame.csproj -c Release
+
       # Linux compares file names case-sensitively and macOS and Windows don't, so a path written
       # in the wrong case works on a developer's machine and breaks on Linux and the Steam Deck.
       # RimWorld looks for these exact names.
