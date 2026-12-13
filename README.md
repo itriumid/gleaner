@@ -21,6 +21,16 @@ Subscribe on the Steam Workshop, or download `Gleaner.zip` from the
 put its `Gleaner` folder in the game's `Mods` folder. Load order doesn't matter, and it can be added
 to or removed from a running save: it writes nothing into saves.
 
+## Roadmap
+
+- **0.1.0**, the first release: carcass detection, auto-allow with its filters, the alert, and a
+  settings window where every setting says what it costs.
+- **0.2.0**: optional notifications and statistics: a message per carcass, letters for the ones
+  worth stopping for, and a count of carcasses lost to rot.
+
+Progress is tracked in the [milestones](https://github.com/itriumid/gleaner/milestones). There are
+no dates: a version is out when it's done and tested.
+
 ## Help and feedback
 
 Found a bug, have an idea, or wondering whether it works with another mod? Post in the RimWorld Mods forums on [our Discord](https://discord.gg/ARpBjrD77C), tagged Gleaner, or open an

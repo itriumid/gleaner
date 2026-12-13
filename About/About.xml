@@ -10,7 +10,7 @@
 	</supportedVersions>
 	<description>Carcasses rot because nobody notices them: a warg kills a deer at the edge of the map, a hunter gets drafted mid-haul, a manhunter pack leaves fifteen bodies behind. Gleaner notices for you.
 
-Free and open source (MIT).
+Free and open source (MIT). Next, in 0.2.0: optional messages, letters and a count of carcasses lost to rot (https://github.com/itriumid/gleaner/milestones).
 
 Bugs, ideas and compatibility questions: https://discord.gg/ARpBjrD77C (the RimWorld Mods forums, tagged Gleaner) or https://github.com/itriumid/gleaner/issues
 More free things we make: https://itrium.id

@@ -201,6 +201,13 @@ A count such as "Lost to rot this year: 3", in the alert tooltip. It measures th
 
 We considered "meat recovered" and dropped it: we can tell that a carcass left the map, not whether it was butchered, eaten or burned, so the number would be a guess without a patch. Waste is waste regardless of the amount.
 
+## Releases
+
+- **0.1.0:** features 1 to 3 (detection, auto-allow, the alert), the notification choice reduced to the alert or nothing, and the settings window. Features 5 to 7 are off by default, so a first release without them loses nothing a player sees by default.
+- **0.2.0:** features 5 to 7 (messages, letters, the lost-to-rot count) and the full notification choice.
+
+The [milestones](https://github.com/itriumid/gleaner/milestones) are the source of truth; the Workshop page, the website and the README summarize them and link there.
+
 ## Settings window
 
 - Sections in this order: Auto-allow, Alert, Notifications (the choice, messages, letters), Statistics.
