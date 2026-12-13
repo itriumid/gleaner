@@ -23,8 +23,7 @@ to or removed from a running save: it writes nothing into saves.
 
 ## Help and feedback
 
-Found a bug, have an idea, or wondering whether it works with another mod? Post in the `gleaner`
-forum on [our Discord](https://discord.gg/ARpBjrD77C), or open an
+Found a bug, have an idea, or wondering whether it works with another mod? Post in the RimWorld Mods forums on [our Discord](https://discord.gg/ARpBjrD77C), tagged Gleaner, or open an
 [issue](https://github.com/itriumid/gleaner/issues). For a bug, the game version, your mod list
 and a log help most. Everything else we make for free is at [itrium.id](https://itrium.id).
 
