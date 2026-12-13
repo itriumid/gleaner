@@ -3,7 +3,7 @@
 	<name>Gleaner: Carcasses &amp; Corpses</name>
 	<author>Itrium</author>
 	<packageId>itrium.gleaner</packageId>
-	<modVersion>0.1.0</modVersion>
+	<modVersion>0.1.1</modVersion>
 	<url>https://github.com/itriumid/gleaner</url>
 	<supportedVersions>
 		<li>1.7</li>
