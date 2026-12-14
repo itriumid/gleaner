@@ -1,5 +1,7 @@
 using System;
+using Itrium.Gleaner.Alerts;
 using Itrium.Gleaner.Decision;
+using Itrium.Gleaner.Notifications;
 using Itrium.Gleaner.Settings;
 using RimWorld;
 using Verse;
@@ -53,7 +55,37 @@ namespace Itrium.Gleaner.Detection
 
         private CarcassStatus savedStatus = CarcassStatus.New;
 
+        /// <summary>Whether it was urgent on its last visit, so a message goes out only as it turns urgent.</summary>
+        private bool wasUrgent;
+
         public bool IsTracked => trackedIndex >= 0;
+
+        /// <summary>
+        /// The carcass was already there when the save loaded. It gets no new message or letter;
+        /// it is only matched to a letter already in the letter stack. Kept while the game runs.
+        /// </summary>
+        public bool PresentAtLoad { get; private set; }
+
+        /// <summary>A message has included it, so it never gets a second one, even after hauling.</summary>
+        public bool MessageSent { get; set; }
+
+        /// <summary>Its letter triggers have been weighed, once per carcass.</summary>
+        public bool LetterConsidered { get; set; }
+
+        /// <summary>
+        /// The letter that mentions it, sent now or found in the letter stack after loading. Kept
+        /// while the game runs, never saved: letters are the game's own, saved by the game.
+        /// </summary>
+        public Letter Letter { get; set; }
+
+        /// <summary>
+        /// Its letter is still in the letter stack: the player hasn't dismissed it. A look through
+        /// the stack, which usually holds a handful of letters, only for carcasses with a letter.
+        /// </summary>
+        public bool Lettered => Letter != null && Find.LetterStack.LettersListForReading.Contains(Letter);
+
+        /// <summary>Gleaner covers it: decided, and of a kind, species and size the settings include.</summary>
+        public bool Covered => FirstVisitDone && !broken && Status != CarcassStatus.New && Status != CarcassStatus.NotOurs;
 
         /// <summary>
         /// False until the corpse's first rare tick. The game places a new corpse before it forbids
@@ -97,6 +129,11 @@ namespace Itrium.Gleaner.Detection
         {
             base.PostSpawnSetup(respawningAfterLoad);
             rottable ??= parent.GetComp<CompRottable>();
+            if (respawningAfterLoad)
+            {
+                PresentAtLoad = true;
+            }
+
             FirstVisitDone = false;
             Status = CarcassStatus.New;
             MeantToBeAllowed = false;
@@ -145,7 +182,13 @@ namespace Itrium.Gleaner.Detection
         public override void PostDeSpawn(Map map, DestroyMode mode = DestroyMode.Vanish)
         {
             base.PostDeSpawn(map, mode);
-            tracker?.Unregister(this);
+            if (tracker == null)
+            {
+                return;
+            }
+
+            tracker.Unregister(this);
+            NotificationCenter.Gone(this, rotted: false, GleanerMod.Settings);
         }
 
         /// <summary>
@@ -164,6 +207,7 @@ namespace Itrium.Gleaner.Detection
             if (rottable.Stage != RotStage.Fresh)
             {
                 tracker.Unregister(this);
+                NotificationCenter.Gone(this, rotted: true, GleanerMod.Settings);
                 return;
             }
 
@@ -183,8 +227,29 @@ namespace Itrium.Gleaner.Detection
             }
         }
 
-        /// <summary>One rare tick's decision. Public so the in-game tests can run it directly.</summary>
+        /// <summary>
+        /// One rare tick's decision, then whether it just turned urgent (only when a message is
+        /// waiting for that moment). Public so the in-game tests can run it directly.
+        /// </summary>
         public void Visit(GleanerSettings settings)
+        {
+            Judge(settings);
+            if (settings.messages && settings.messageWhen == MessageWhen.BecomesUrgent)
+            {
+                // Tiny: a subtraction and the alert's own checks on this carcass.
+                bool urgent = TicksUntilRot <= settings.urgentWithinHours * NotificationCenter.TicksPerHour
+                    && Alert_CarcassesRotting.ShouldShow(this, settings);
+                if (urgent && !wasUrgent)
+                {
+                    NotificationCenter.Notify(this, MessageWhen.BecomesUrgent, settings);
+                }
+
+                wasUrgent = urgent;
+            }
+        }
+
+        /// <summary>What the carcass is on its first visit, then whether to allow it.</summary>
+        private void Judge(GleanerSettings settings)
         {
             ticksUntilRotWhenChecked = rottable.TicksUntilRotAtCurrentTemp;
             tickChecked = Find.TickManager.TicksGame;
@@ -212,6 +277,8 @@ namespace Itrium.Gleaner.Detection
                 }
 
                 Decide(corpse, settings);
+                NotificationCenter.Notify(this, MessageWhen.FirstSeen, settings);
+                NotificationCenter.ConsiderLetter(this, settings);
                 return;
             }
 
@@ -280,6 +347,7 @@ namespace Itrium.Gleaner.Detection
                 }
 
                 corpse.SetForbidden(false, warnOnFail: false);
+                NotificationCenter.Notify(this, MessageWhen.Allowed, settings);
             }
 
             // Allowed now, by Gleaner, the game or the player: if it turns up forbidden later,

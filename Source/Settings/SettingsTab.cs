@@ -6,5 +6,7 @@ namespace Itrium.Gleaner.Settings
         Carcasses,
         AutoAllow,
         Alert,
+        Notifications,
+        Statistics,
     }
 }

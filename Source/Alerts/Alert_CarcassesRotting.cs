@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 using Itrium.Gleaner.Decision;
 using Itrium.Gleaner.Detection;
+using Itrium.Gleaner.Notifications;
 using Itrium.Gleaner.Settings;
 using RimWorld;
 using UnityEngine;
@@ -15,6 +16,10 @@ namespace Itrium.Gleaner.Alerts
     /// frames. The report only reads what each carcass decided on its own rare tick, so it costs a
     /// pass over the tracked carcasses (a few comparisons each) and a sort of the few that qualify.
     /// The tooltip is built only while the player hovers over the alert.
+    /// <para>
+    /// The game asks every alert for its report every 24 frames, even when the alert is off or
+    /// has nothing to show, so this is also the clock for grouping messages and letters.
+    /// </para>
     /// </summary>
     public class Alert_CarcassesRotting : Alert
     {
@@ -63,6 +68,7 @@ namespace Itrium.Gleaner.Alerts
 
         public override AlertReport GetReport()
         {
+            NotificationCenter.Update(GleanerMod.Settings);
             Collect(GleanerMod.Settings);
             if (candidates.Count == 0)
             {
@@ -133,6 +139,12 @@ namespace Itrium.Gleaner.Alerts
             }
 
             text.AppendLine();
+            if (settings.countLostToRot)
+            {
+                text.AppendLine("Gleaner.Alert.LostToRot".Translate(NotificationCenter.LostToRot.Named("COUNT")));
+                text.AppendLine();
+            }
+
             text.Append("Gleaner.Alert.Click".Translate());
             return text.ToString();
         }
@@ -186,6 +198,12 @@ namespace Itrium.Gleaner.Alerts
         {
             // Frozen, in a freezer or outside in winter: the game's rot timer has stopped.
             if (carcass.TicksUntilRot >= CarcassComponent.FrozenTicks)
+            {
+                return false;
+            }
+
+            // With both the alert and letters on, a carcass a letter already mentions isn't listed twice.
+            if (carcass.Lettered && settings.letters && settings.hideLetteredFromAlert)
             {
                 return false;
             }

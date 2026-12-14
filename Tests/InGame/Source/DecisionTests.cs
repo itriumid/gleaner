@@ -420,6 +420,11 @@ namespace Itrium.Gleaner.Tests.InGame
             // use; put back afterwards.
             float scaleBefore = Prefs.UIScale;
             Prefs.UIScale = 1f;
+
+            // Every notification on, so the Notifications tab draws all its rows.
+            test.Settings.letters = true;
+            test.Settings.messages = true;
+            test.Settings.countLostToRot = true;
             Dialog_ModSettings window = new Dialog_ModSettings(mod);
             Find.WindowStack.Add(window);
             foreach (SettingsTab tab in System.Enum.GetValues(typeof(SettingsTab)))
@@ -431,7 +436,9 @@ namespace Itrium.Gleaner.Tests.InGame
                 yield return 0;
                 test.Check(Find.WindowStack.IsOpen(window), $"the window is still open on the {tab} tab");
                 float content = (float)typeof(GleanerMod).GetField("viewHeight", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(mod);
-                test.Check(content > 100f, $"the {tab} tab's settings form one scrolling column ({content} high)");
+                // The Statistics tab holds one setting and its count, about 60 high; the others hold many.
+                float expected = tab == SettingsTab.Statistics ? 40f : 100f;
+                test.Check(content > expected, $"the {tab} tab's settings form one scrolling column ({content} high)");
             }
 
             window.Close(doCloseSound: false);

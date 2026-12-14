@@ -62,7 +62,7 @@ namespace Itrium.Gleaner.Tests.InGame
 
             if (cases == null)
             {
-                cases = PreviewScene.Enabled ? PreviewScene.All.ToList() : DetectionTests.All.Concat(DecisionTests.All).ToList();
+                cases = PreviewScene.Enabled ? PreviewScene.All.ToList() : DetectionTests.All.Concat(DecisionTests.All).Concat(NotificationTests.All).ToList();
                 CheckGleanerIsTheDevelopmentBuild();
             }
         }

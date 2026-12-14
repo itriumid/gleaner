@@ -28,7 +28,11 @@ namespace Itrium.Gleaner.Settings
             "RequireReachable", "RecheckEveryRareTicks", "Alert", "AlertWildDeaths", "AlertOurKills",
             "AlertHostileLeftovers", "AlertInWarmStorage", "AlertColonyAnimals", "AlertAlways",
             "AlertWithinHours", "UrgentWithinHours", "GroupSpecies", "ShowReasons", "ShowMeatYield",
-            "UrgentColor", "HighPriorityWhenUrgent", "CriticalStyleWhenUrgent",
+            "UrgentColor", "HighPriorityWhenUrgent", "CriticalStyleWhenUrgent", "NotifyWith", "Letters",
+            "LetterLargeCarcass", "LetterMinimumBodySize", "LetterValuableParts", "LetterSpecies",
+            "LetterEveryCarcassWithoutAlert", "HideLetteredFromAlert", "LetterCauseOfDeath", "RemoveLetterWhenGone",
+            "Messages", "MessageWhen", "MessageSkipOurKills", "MessageKeepInHistory", "GroupWithinHours",
+            "CountLostToRot",
         };
 
         private static GleanerSettings settings;
@@ -36,6 +40,7 @@ namespace Itrium.Gleaner.Settings
         private Vector2 scrollPosition;
         private float viewHeight = 600f;
         private string speciesSearch = string.Empty;
+        private string letterSpeciesSearch = string.Empty;
 
         // The setting under the mouse this frame, explained at the bottom of the window.
         private string pointedAt;
@@ -106,6 +111,7 @@ namespace Itrium.Gleaner.Settings
             {
                 current.Reset();
                 speciesSearch = string.Empty;
+                letterSpeciesSearch = string.Empty;
             }
 
             float textWidth = inRect.width - 2f * Padding;
@@ -134,6 +140,8 @@ namespace Itrium.Gleaner.Settings
                 new TabRecord("Gleaner.Section.Carcasses".Translate(), () => Open(SettingsTab.Carcasses), Tab == SettingsTab.Carcasses),
                 new TabRecord("Gleaner.Section.AutoAllow".Translate(), () => Open(SettingsTab.AutoAllow), Tab == SettingsTab.AutoAllow),
                 new TabRecord("Gleaner.Section.Alert".Translate(), () => Open(SettingsTab.Alert), Tab == SettingsTab.Alert),
+                new TabRecord("Gleaner.Section.Notifications".Translate(), () => Open(SettingsTab.Notifications), Tab == SettingsTab.Notifications),
+                new TabRecord("Gleaner.Section.Statistics".Translate(), () => Open(SettingsTab.Statistics), Tab == SettingsTab.Statistics),
             });
 
             Rect scrollRect = settingsRect.ContractedBy(Padding);
@@ -150,6 +158,12 @@ namespace Itrium.Gleaner.Settings
                     break;
                 case SettingsTab.AutoAllow:
                     DrawAutoAllow(listing, current);
+                    break;
+                case SettingsTab.Notifications:
+                    DrawNotifications(listing, current);
+                    break;
+                case SettingsTab.Statistics:
+                    DrawStatistics(listing, current);
                     break;
                 default:
                     DrawAlert(listing, current);
@@ -208,52 +222,57 @@ namespace Itrium.Gleaner.Settings
             }
 
             listing.Gap(6f);
-            DrawIgnoredSpecies(listing, current);
+            speciesSearch = DrawSpeciesList(listing, "IgnoredSpecies", current.ignoredSpecies, speciesSearch, "Gleaner.Settings.FindSpecies", "Gleaner.Settings.Ignore");
         }
 
-        private void DrawIgnoredSpecies(Listing_Standard listing, GleanerSettings current)
+        /// <summary>
+        /// A list of species with a search box to add more. The whole list, its search and its
+        /// matches are explained as one setting. Returns the search text.
+        /// </summary>
+        private string DrawSpeciesList(Listing_Standard listing, string setting, List<string> species, string search, string findKey, string addKey)
         {
-            // The whole species list, its search and its matches are explained as one setting.
             float top = listing.CurHeight;
-            listing.Label(Key("IgnoredSpecies", "Label"));
-            for (int i = 0; i < current.ignoredSpecies.Count; i++)
+            listing.Label(Key(setting, "Label"));
+            for (int i = 0; i < species.Count; i++)
             {
-                string defName = current.ignoredSpecies[i];
+                string defName = species[i];
                 ThingDef race = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
                 string label = race != null ? race.LabelCap.ToString() : defName;
                 if (listing.ButtonTextLabeledPct("    " + label, "Gleaner.Settings.Remove".Translate(), 0.75f))
                 {
-                    current.ignoredSpecies.RemoveAt(i);
+                    species.RemoveAt(i);
                     break;
                 }
             }
 
             Rect searchRow = listing.GetRect(Text.LineHeight);
-            Widgets.Label(searchRow.LeftPart(0.4f), "Gleaner.Settings.FindSpecies".Translate());
-            speciesSearch = Widgets.TextField(searchRow.RightPart(0.6f), speciesSearch);
+            Widgets.Label(searchRow.LeftPart(0.4f), findKey.Translate());
+            search = Widgets.TextField(searchRow.RightPart(0.6f), search);
             listing.Gap(RowGap);
-            if (speciesSearch.Length < 2)
+            if (search.Length < 2)
             {
-                Track(listing, "IgnoredSpecies", top);
-                return;
+                Track(listing, setting, top);
+                return search;
             }
 
             // Only while the player types in the search box: a filter over the game's races.
+            string typed = search;
             IEnumerable<ThingDef> matches = DefDatabase<ThingDef>.AllDefsListForReading
-                .Where(def => def.race != null && def.race.IsFlesh && !current.ignoredSpecies.Contains(def.defName)
-                    && def.label != null && def.label.IndexOf(speciesSearch, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                .Where(def => def.race != null && def.race.IsFlesh && !species.Contains(def.defName)
+                    && def.label != null && def.label.IndexOf(typed, System.StringComparison.OrdinalIgnoreCase) >= 0)
                 .OrderBy(def => def.label)
                 .Take(MaximumSpeciesMatches);
             foreach (ThingDef match in matches)
             {
-                if (listing.ButtonTextLabeledPct("    " + match.LabelCap, "Gleaner.Settings.Ignore".Translate(), 0.75f))
+                if (listing.ButtonTextLabeledPct("    " + match.LabelCap, addKey.Translate(), 0.75f))
                 {
-                    current.ignoredSpecies.Add(match.defName);
+                    species.Add(match.defName);
                     break;
                 }
             }
 
-            Track(listing, "IgnoredSpecies", top);
+            Track(listing, setting, top);
+            return search;
         }
 
         private void DrawAutoAllow(Listing_Standard listing, GleanerSettings current)
@@ -339,6 +358,97 @@ namespace Itrium.Gleaner.Settings
             Check(listing, "CriticalStyleWhenUrgent", ref current.criticalStyleWhenUrgent);
         }
 
+        private void DrawNotifications(Listing_Standard listing, GleanerSettings current)
+        {
+            // The choice sets the alert's switch and the letters' switch; the Alert tab shares the first.
+            float top = listing.CurHeight;
+            if (listing.ButtonTextLabeledPct(Key("NotifyWith", "Label"), Key("NotifyWith", NotifyWith(current)), 0.6f))
+            {
+                Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption>
+                {
+                    new FloatMenuOption(Key("NotifyWith", "AlertOnly"), () => { current.alert = true; current.letters = false; }),
+                    new FloatMenuOption(Key("NotifyWith", "LettersOnly"), () => { current.alert = false; current.letters = true; }),
+                    new FloatMenuOption(Key("NotifyWith", "AlertAndLetters"), () => { current.alert = true; current.letters = true; }),
+                    new FloatMenuOption(Key("NotifyWith", "Nothing"), () => { current.alert = false; current.letters = false; }),
+                }));
+            }
+
+            Track(listing, "NotifyWith", top);
+            listing.Gap(6f);
+
+            if (current.letters)
+            {
+                top = listing.CurHeight;
+                listing.Label(Key("Letters", "Label").Colorize(ColoredText.TipSectionTitleColor));
+                Track(listing, "Letters", top);
+                if (!current.alert)
+                {
+                    Check(listing, "LetterEveryCarcassWithoutAlert", ref current.letterEveryCarcassWithoutAlert, indented: true);
+                }
+
+                if (current.alert || !current.letterEveryCarcassWithoutAlert)
+                {
+                    Check(listing, "LetterLargeCarcass", ref current.letterLargeCarcass, indented: true);
+                    if (current.letterLargeCarcass)
+                    {
+                        current.letterMinimumBodySize = Mathf.Round(Slider(listing, "LetterMinimumBodySize", "        " + Key("LetterMinimumBodySize", "Label") + ": " + current.letterMinimumBodySize.ToString("0.0#"), current.letterMinimumBodySize, 0.5f, 6f) * 10f) / 10f;
+                    }
+
+                    Check(listing, "LetterValuableParts", ref current.letterValuableParts, indented: true);
+                    letterSpeciesSearch = DrawSpeciesList(listing, "LetterSpecies", current.letterSpecies, letterSpeciesSearch, "Gleaner.Settings.FindSpeciesForLetters", "Gleaner.Settings.Add");
+                }
+
+                if (current.alert)
+                {
+                    Check(listing, "HideLetteredFromAlert", ref current.hideLetteredFromAlert, indented: true);
+                }
+
+                Check(listing, "LetterCauseOfDeath", ref current.letterCauseOfDeath, indented: true);
+                Check(listing, "RemoveLetterWhenGone", ref current.removeLetterWhenGone, indented: true);
+                listing.Gap(6f);
+            }
+
+            Check(listing, "Messages", ref current.messages);
+            if (current.messages)
+            {
+                top = listing.CurHeight;
+                if (listing.ButtonTextLabeledPct("    " + Key("MessageWhen", "Label"), Key("MessageWhen", current.messageWhen.ToString()), 0.6f))
+                {
+                    current.messageWhen = (MessageWhen)(((int)current.messageWhen + 1) % 3);
+                }
+
+                Track(listing, "MessageWhen", top);
+                listing.Gap(RowGap);
+                Check(listing, "MessageSkipOurKills", ref current.messageSkipOurKills, indented: true);
+                Check(listing, "MessageKeepInHistory", ref current.messageKeepInHistory, indented: true);
+            }
+
+            if (current.messages || current.letters)
+            {
+                listing.Gap(6f);
+                current.groupWithinHours = Mathf.RoundToInt(Slider(listing, "GroupWithinHours", Key("GroupWithinHours", "Label") + ": " + current.groupWithinHours, current.groupWithinHours, 0f, 24f));
+            }
+        }
+
+        private static string NotifyWith(GleanerSettings current)
+        {
+            if (current.alert)
+            {
+                return current.letters ? "AlertAndLetters" : "AlertOnly";
+            }
+
+            return current.letters ? "LettersOnly" : "Nothing";
+        }
+
+        private void DrawStatistics(Listing_Standard listing, GleanerSettings current)
+        {
+            Check(listing, "CountLostToRot", ref current.countLostToRot);
+            if (current.countLostToRot && Current.Game != null)
+            {
+                listing.Label("    " + "Gleaner.Alert.LostToRot".Translate(Notifications.NotificationCenter.LostToRot.Named("COUNT")));
+            }
+        }
+
         private static List<Color> UrgentColors()
         {
             return new List<Color>
@@ -354,10 +464,10 @@ namespace Itrium.Gleaner.Settings
             };
         }
 
-        private void Check(Listing_Standard listing, string setting, ref bool value)
+        private void Check(Listing_Standard listing, string setting, ref bool value, bool indented = false)
         {
             float top = listing.CurHeight;
-            listing.CheckboxLabeled(Key(setting, "Label"), ref value);
+            listing.CheckboxLabeled((indented ? "    " : string.Empty) + Key(setting, "Label"), ref value);
             Track(listing, setting, top);
             listing.Gap(RowGap);
         }

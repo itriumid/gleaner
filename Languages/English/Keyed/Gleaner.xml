@@ -167,6 +167,93 @@
   <Gleaner.Setting.CriticalStyleWhenUrgent.Runs>while the alert is drawn</Gleaner.Setting.CriticalStyleWhenUrgent.Runs>
   <Gleaner.Setting.CriticalStyleWhenUrgent.Cost>Free.</Gleaner.Setting.CriticalStyleWhenUrgent.Cost>
   <Gleaner.Setting.CriticalStyleWhenUrgent.Off>the urgent tint above is used.</Gleaner.Setting.CriticalStyleWhenUrgent.Off>
+  <Gleaner.Setting.NotifyWith.Label>Notify me with</Gleaner.Setting.NotifyWith.Label>
+  <Gleaner.Setting.NotifyWith.Does>How Gleaner tells you about carcasses: the standing alert only, letters only, both, or nothing. The alert lists every carcass nobody is dealing with; letters announce the few worth a detour. With both, a carcass a letter mentions can be left out of the alert. Click to choose.</Gleaner.Setting.NotifyWith.Does>
+  <Gleaner.Setting.NotifyWith.Runs>with the alert and the letters below</Gleaner.Setting.NotifyWith.Runs>
+  <Gleaner.Setting.NotifyWith.Cost>Free.</Gleaner.Setting.NotifyWith.Cost>
+  <Gleaner.Setting.NotifyWith.Off>not a switch: "Nothing" turns both off, and auto-allow keeps working silently.</Gleaner.Setting.NotifyWith.Off>
+  <Gleaner.Setting.NotifyWith.AlertOnly>Alert only</Gleaner.Setting.NotifyWith.AlertOnly>
+  <Gleaner.Setting.NotifyWith.LettersOnly>Letters only</Gleaner.Setting.NotifyWith.LettersOnly>
+  <Gleaner.Setting.NotifyWith.AlertAndLetters>Alert and letters</Gleaner.Setting.NotifyWith.AlertAndLetters>
+  <Gleaner.Setting.NotifyWith.Nothing>Nothing</Gleaner.Setting.NotifyWith.Nothing>
+  <Gleaner.Setting.Letters.Label>Letters</Gleaner.Setting.Letters.Label>
+  <Gleaner.Setting.Letters.Does>A letter in the game's letter stack for a carcass worth a detour, using the game's own positive letter. Carcasses appearing close together share one letter. Off by default; choose "Letters only" or "Alert and letters" above to turn letters on.</Gleaner.Setting.Letters.Does>
+  <Gleaner.Setting.Letters.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.Letters.Runs>
+  <Gleaner.Setting.Letters.Cost>Tiny: the triggers below, once per carcass.</Gleaner.Setting.Letters.Cost>
+  <Gleaner.Setting.Letters.Off>no letters.</Gleaner.Setting.Letters.Off>
+  <Gleaner.Setting.LetterEveryCarcassWithoutAlert.Label>Every covered carcass</Gleaner.Setting.LetterEveryCarcassWithoutAlert.Label>
+  <Gleaner.Setting.LetterEveryCarcassWithoutAlert.Does>With the alert off, letters are the only notice, so every carcass Gleaner covers gets one, grouped as below. Turn this off to keep only the triggers below.</Gleaner.Setting.LetterEveryCarcassWithoutAlert.Does>
+  <Gleaner.Setting.LetterEveryCarcassWithoutAlert.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.LetterEveryCarcassWithoutAlert.Runs>
+  <Gleaner.Setting.LetterEveryCarcassWithoutAlert.Cost>Free.</Gleaner.Setting.LetterEveryCarcassWithoutAlert.Cost>
+  <Gleaner.Setting.LetterEveryCarcassWithoutAlert.Off>only carcasses matching the triggers below get a letter.</Gleaner.Setting.LetterEveryCarcassWithoutAlert.Off>
+  <Gleaner.Setting.LetterLargeCarcass.Label>Large carcasses</Gleaner.Setting.LetterLargeCarcass.Label>
+  <Gleaner.Setting.LetterLargeCarcass.Does>Sends a letter for a carcass at or above the body size below.</Gleaner.Setting.LetterLargeCarcass.Does>
+  <Gleaner.Setting.LetterLargeCarcass.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.LetterLargeCarcass.Runs>
+  <Gleaner.Setting.LetterLargeCarcass.Cost>Free: the body size is already stored.</Gleaner.Setting.LetterLargeCarcass.Cost>
+  <Gleaner.Setting.LetterLargeCarcass.Off>size alone never sends a letter.</Gleaner.Setting.LetterLargeCarcass.Off>
+  <Gleaner.Setting.LetterMinimumBodySize.Label>At or above body size</Gleaner.Setting.LetterMinimumBodySize.Label>
+  <Gleaner.Setting.LetterMinimumBodySize.Does>How large a carcass must be for a letter. At 3 (the default) about ten kinds of animal qualify, such as elephants, thrumbos and megasloths; a muffalo is 2.4, a deer 0.85. A young animal is smaller than an adult.</Gleaner.Setting.LetterMinimumBodySize.Does>
+  <Gleaner.Setting.LetterMinimumBodySize.Runs>with the trigger above</Gleaner.Setting.LetterMinimumBodySize.Runs>
+  <Gleaner.Setting.LetterMinimumBodySize.Cost>Free.</Gleaner.Setting.LetterMinimumBodySize.Cost>
+  <Gleaner.Setting.LetterMinimumBodySize.Off>not a switch: the trigger above turns it on and off.</Gleaner.Setting.LetterMinimumBodySize.Off>
+  <Gleaner.Setting.LetterValuableParts.Label>A valuable body part when butchered</Gleaner.Setting.LetterValuableParts.Label>
+  <Gleaner.Setting.LetterValuableParts.Does>Sends a letter for a carcass that butchering would give a valuable part, such as an elephant tusk or a thrumbo horn, while the animal still has that part. The game decides this by species, age and sex.</Gleaner.Setting.LetterValuableParts.Does>
+  <Gleaner.Setting.LetterValuableParts.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.LetterValuableParts.Runs>
+  <Gleaner.Setting.LetterValuableParts.Cost>Tiny: looks at the animal's parts only for kinds that have such a part.</Gleaner.Setting.LetterValuableParts.Cost>
+  <Gleaner.Setting.LetterValuableParts.Off>valuable parts alone never send a letter.</Gleaner.Setting.LetterValuableParts.Off>
+  <Gleaner.Setting.LetterSpecies.Label>Letter for these species</Gleaner.Setting.LetterSpecies.Label>
+  <Gleaner.Setting.LetterSpecies.Does>Species that always get a letter, whatever their size. Find a species below and click Add.</Gleaner.Setting.LetterSpecies.Does>
+  <Gleaner.Setting.LetterSpecies.Runs>once per carcass, on its first rare tick (a few seconds after it appears)</Gleaner.Setting.LetterSpecies.Runs>
+  <Gleaner.Setting.LetterSpecies.Cost>Free.</Gleaner.Setting.LetterSpecies.Cost>
+  <Gleaner.Setting.LetterSpecies.Off>an empty list adds nothing.</Gleaner.Setting.LetterSpecies.Off>
+  <Gleaner.Setting.HideLetteredFromAlert.Label>Hide lettered carcasses from the alert</Gleaner.Setting.HideLetteredFromAlert.Label>
+  <Gleaner.Setting.HideLetteredFromAlert.Does>With both the alert and letters on, a carcass a letter already mentions isn't listed in the alert too.</Gleaner.Setting.HideLetteredFromAlert.Does>
+  <Gleaner.Setting.HideLetteredFromAlert.Runs>with the alert</Gleaner.Setting.HideLetteredFromAlert.Runs>
+  <Gleaner.Setting.HideLetteredFromAlert.Cost>Free.</Gleaner.Setting.HideLetteredFromAlert.Cost>
+  <Gleaner.Setting.HideLetteredFromAlert.Off>a lettered carcass is in the alert as well.</Gleaner.Setting.HideLetteredFromAlert.Off>
+  <Gleaner.Setting.LetterCauseOfDeath.Label>Say how it died</Gleaner.Setting.LetterCauseOfDeath.Label>
+  <Gleaner.Setting.LetterCauseOfDeath.Does>Adds how the animal died to its letter, from what the death left behind: the creature that wounded it last, or an illness or condition that killed it. Some deaths can't be told and say nothing.</Gleaner.Setting.LetterCauseOfDeath.Does>
+  <Gleaner.Setting.LetterCauseOfDeath.Runs>once per letter, for each carcass in it</Gleaner.Setting.LetterCauseOfDeath.Runs>
+  <Gleaner.Setting.LetterCauseOfDeath.Cost>Tiny: one pass over the dead animal's conditions.</Gleaner.Setting.LetterCauseOfDeath.Cost>
+  <Gleaner.Setting.LetterCauseOfDeath.Off>letters leave out the cause of death.</Gleaner.Setting.LetterCauseOfDeath.Off>
+  <Gleaner.Setting.RemoveLetterWhenGone.Label>Remove the letter once its carcasses are gone</Gleaner.Setting.RemoveLetterWhenGone.Label>
+  <Gleaner.Setting.RemoveLetterWhenGone.Does>Takes a letter off the stack once every carcass it mentions has been hauled, butchered, eaten, buried or has rotted, so old letters don't pile up.</Gleaner.Setting.RemoveLetterWhenGone.Does>
+  <Gleaner.Setting.RemoveLetterWhenGone.Runs>when a lettered carcass leaves the map's list</Gleaner.Setting.RemoveLetterWhenGone.Runs>
+  <Gleaner.Setting.RemoveLetterWhenGone.Cost>Tiny: looks through the letter stack, which usually holds a handful of letters.</Gleaner.Setting.RemoveLetterWhenGone.Cost>
+  <Gleaner.Setting.RemoveLetterWhenGone.Off>letters stay until you dismiss them.</Gleaner.Setting.RemoveLetterWhenGone.Off>
+  <Gleaner.Setting.Messages.Label>Messages</Gleaner.Setting.Messages.Label>
+  <Gleaner.Setting.Messages.Does>A short message at the top of the screen, without a sound, when something happens to a carcass (chosen below). Carcasses close together share one message. Clicking it jumps to the first of them; the alert is the way to visit every carcass. Off by default.</Gleaner.Setting.Messages.Does>
+  <Gleaner.Setting.Messages.Runs>at the moment chosen below, grouped as set below</Gleaner.Setting.Messages.Runs>
+  <Gleaner.Setting.Messages.Cost>Tiny: one message per group.</Gleaner.Setting.Messages.Cost>
+  <Gleaner.Setting.Messages.Off>no messages.</Gleaner.Setting.Messages.Off>
+  <Gleaner.Setting.MessageWhen.Label>Send a message when</Gleaner.Setting.MessageWhen.Label>
+  <Gleaner.Setting.MessageWhen.Does>The moment a message is sent: when Gleaner allows a carcass the game forbade, when it first looks at a carcass it covers, or when a listed carcass turns urgent. Click to switch.</Gleaner.Setting.MessageWhen.Does>
+  <Gleaner.Setting.MessageWhen.Runs>with messages</Gleaner.Setting.MessageWhen.Runs>
+  <Gleaner.Setting.MessageWhen.Cost>Free.</Gleaner.Setting.MessageWhen.Cost>
+  <Gleaner.Setting.MessageWhen.Off>not a switch: messages above turn it on and off.</Gleaner.Setting.MessageWhen.Off>
+  <Gleaner.Setting.MessageWhen.Allowed>it allows a carcass</Gleaner.Setting.MessageWhen.Allowed>
+  <Gleaner.Setting.MessageWhen.FirstSeen>a carcass appears</Gleaner.Setting.MessageWhen.FirstSeen>
+  <Gleaner.Setting.MessageWhen.BecomesUrgent>a carcass turns urgent</Gleaner.Setting.MessageWhen.BecomesUrgent>
+  <Gleaner.Setting.MessageSkipOurKills.Label>Not for our own kills</Gleaner.Setting.MessageSkipOurKills.Label>
+  <Gleaner.Setting.MessageSkipOurKills.Does>Sends no message for a hunt or slaughter the colony ordered, which you already know about.</Gleaner.Setting.MessageSkipOurKills.Does>
+  <Gleaner.Setting.MessageSkipOurKills.Runs>with messages</Gleaner.Setting.MessageSkipOurKills.Runs>
+  <Gleaner.Setting.MessageSkipOurKills.Cost>Free.</Gleaner.Setting.MessageSkipOurKills.Cost>
+  <Gleaner.Setting.MessageSkipOurKills.Off>our own kills get messages too.</Gleaner.Setting.MessageSkipOurKills.Off>
+  <Gleaner.Setting.MessageKeepInHistory.Label>Keep messages in the history</Gleaner.Setting.MessageKeepInHistory.Label>
+  <Gleaner.Setting.MessageKeepInHistory.Does>Keeps Gleaner's messages in the game's message history.</Gleaner.Setting.MessageKeepInHistory.Does>
+  <Gleaner.Setting.MessageKeepInHistory.Runs>with messages</Gleaner.Setting.MessageKeepInHistory.Runs>
+  <Gleaner.Setting.MessageKeepInHistory.Cost>Free.</Gleaner.Setting.MessageKeepInHistory.Cost>
+  <Gleaner.Setting.MessageKeepInHistory.Off>messages disappear from the screen and aren't kept.</Gleaner.Setting.MessageKeepInHistory.Off>
+  <Gleaner.Setting.GroupWithinHours.Label>Group within (in-game hours)</Gleaner.Setting.GroupWithinHours.Label>
+  <Gleaner.Setting.GroupWithinHours.Does>Carcasses appearing within this many in-game hours of the first share one message or letter, so a herd killed by a storm brings one notice, not twelve. At 0 each is sent at once.</Gleaner.Setting.GroupWithinHours.Does>
+  <Gleaner.Setting.GroupWithinHours.Runs>checked each time the game updates its alerts, only while a group is waiting</Gleaner.Setting.GroupWithinHours.Runs>
+  <Gleaner.Setting.GroupWithinHours.Cost>Tiny: one number comparison while a group is waiting, nothing otherwise.</Gleaner.Setting.GroupWithinHours.Cost>
+  <Gleaner.Setting.GroupWithinHours.Off>not a switch: set it to 0 to send each at once.</Gleaner.Setting.GroupWithinHours.Off>
+  <Gleaner.Setting.CountLostToRot.Label>Count carcasses lost to rot</Gleaner.Setting.CountLostToRot.Label>
+  <Gleaner.Setting.CountLostToRot.Does>Counts carcasses Gleaner covered that rotted before anyone used them, shown here and at the bottom of the alert's tooltip. The count starts again each time you load a game, because nothing of Gleaner's is kept in a save.</Gleaner.Setting.CountLostToRot.Does>
+  <Gleaner.Setting.CountLostToRot.Runs>when a covered carcass rots</Gleaner.Setting.CountLostToRot.Runs>
+  <Gleaner.Setting.CountLostToRot.Cost>Free: adds one to a number.</Gleaner.Setting.CountLostToRot.Cost>
+  <Gleaner.Setting.CountLostToRot.Off>nothing is shown.</Gleaner.Setting.CountLostToRot.Off>
   <Gleaner.Reason.New>just appeared</Gleaner.Reason.New>
   <Gleaner.Reason.NotOurs>not covered by the settings</Gleaner.Reason.NotOurs>
   <Gleaner.Reason.Claimed>a colonist is on the way</Gleaner.Reason.Claimed>
@@ -199,4 +286,25 @@
   <Gleaner.Alert.RotsIn>rots in {0}</Gleaner.Alert.RotsIn>
   <Gleaner.Alert.Meat>{0} meat</Gleaner.Alert.Meat>
   <Gleaner.Alert.Click>Click to jump to the most urgent; click again for the next.</Gleaner.Alert.Click>
+  <Gleaner.Settings.FindSpeciesForLetters>Find a species for letters</Gleaner.Settings.FindSpeciesForLetters>
+  <Gleaner.Settings.Add>Add</Gleaner.Settings.Add>
+  <Gleaner.Section.Notifications>Notifications</Gleaner.Section.Notifications>
+  <Gleaner.Section.Statistics>Statistics</Gleaner.Section.Statistics>
+  <Gleaner.Alert.LostToRot>Lost to rot since you loaded this game: {COUNT}</Gleaner.Alert.LostToRot>
+  <Gleaner.Message.Carcass>{SPECIES} carcass</Gleaner.Message.Carcass>
+  <Gleaner.Message.Allowed.One>Allowed {CARCASS}.</Gleaner.Message.Allowed.One>
+  <Gleaner.Message.Allowed.Many>Allowed {COUNT} carcasses.</Gleaner.Message.Allowed.Many>
+  <Gleaner.Message.FirstSeen.One>Found {CARCASS}.</Gleaner.Message.FirstSeen.One>
+  <Gleaner.Message.FirstSeen.Many>Found {COUNT} carcasses.</Gleaner.Message.FirstSeen.Many>
+  <Gleaner.Message.BecomesUrgent.One>{CARCASS} will rot soon.</Gleaner.Message.BecomesUrgent.One>
+  <Gleaner.Message.BecomesUrgent.Many>{COUNT} carcasses will rot soon.</Gleaner.Message.BecomesUrgent.Many>
+  <Gleaner.Letter.One.Label>{SPECIES} carcass</Gleaner.Letter.One.Label>
+  <Gleaner.Letter.One.Text>{ANIMAL} has died. Its carcass will rot in about {TIME} ({REASON}).</Gleaner.Letter.One.Text>
+  <Gleaner.Letter.One.Yields>Butchering it yields {PART}.</Gleaner.Letter.One.Yields>
+  <Gleaner.Letter.One.Cause>{CAUSE}.</Gleaner.Letter.One.Cause>
+  <Gleaner.Letter.Many.Label>{COUNT} carcasses</Gleaner.Letter.Many.Label>
+  <Gleaner.Letter.Many.Text>{COUNT} carcasses are worth fetching before they rot.</Gleaner.Letter.Many.Text>
+  <Gleaner.Letter.Yields>yields {PART}</Gleaner.Letter.Yields>
+  <Gleaner.Letter.KilledBy>killed by {CREATURE}</Gleaner.Letter.KilledBy>
+  <Gleaner.Letter.DiedOf>died of {CONDITION}</Gleaner.Letter.DiedOf>
 </LanguageData>
