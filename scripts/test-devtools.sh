@@ -24,7 +24,7 @@ set -euo pipefail
 
 # The DevTools commit these tests are written against. Move it on purpose, after reading what
 # changed upstream: DevTools is still in development and its interface may change.
-devtools_commit=ff7beb898cc5da3b011829a45d585c135d04f9c0
+devtools_commit=7e5640325251038e70c021c8d897ec8c1a78bc22
 
 repository="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 installed_app="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app}"
@@ -124,10 +124,6 @@ link_mod GleanerDevToolsTests "$repository/Tests/DevTools"
 
 rm -rf "$data_folder"
 mkdir -p "$data_folder/Config" "$home_folder"
-# DevTools writes Test.log into the game's persistent data folder, which on macOS is
-# ~/Library/Application Support/ludeon.rimworld under the home the game sees, and doesn't make
-# the folder: without it the test runner throws on its first frame and the game never quits.
-mkdir -p "$home_folder/Library/Application Support/ludeon.rimworld"
 
 version=$(cat "$game_folder/Version.txt" 2> /dev/null || echo "1.7")
 active="    <li>ludeon.rimworld</li>"$'\n'"    <li>brrainz.harmony</li>"

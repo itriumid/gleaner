@@ -5,8 +5,9 @@ edge of the map, a hunter gets drafted before hauling the kill, a manhunter pack
 bodies behind. Gleaner notices for you.
 
 Gleaner allows the carcasses the game forbids once it is safe to fetch them, and a standing alert
-lists the ones about to rot, soonest first, with the reason nobody is dealing with each. Every
-setting says what it does and what it costs. [`DESIGN.md`](DESIGN.md) describes all of it.
+lists the ones about to rot, soonest first, with the reason nobody is dealing with each. Messages,
+letters for carcasses worth a detour and a count of carcasses lost to rot are there too, all off
+by default. Every setting says what it does and what it costs. [`DESIGN.md`](DESIGN.md) describes all of it.
 
 - RimWorld 1.7 and later only, with [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077).
 - Load order doesn't matter beyond loading after Harmony, which the game sorts itself. Gleaner's one
@@ -47,7 +48,8 @@ carcass that stays fresh despite the buildup is handled like any other.
 
 ## Help and feedback
 
-Found a bug, have an idea, or wondering whether it works with another mod? Post in the RimWorld Mods forums on [our Discord](https://discord.gg/ARpBjrD77C), tagged Gleaner, or open an
+Found a bug, have an idea, or wondering whether it works with another mod? Post in the mod forums on Itrium's own [Discord server](https://discord.gg/ARpBjrD77C), tagged
+Gleaner (answer "I play RimWorld with your mods" when you join to see them), or open an
 [issue](https://github.com/itriumid/gleaner/issues). For a bug, the game version, your mod list
 and a log help most. Everything else we make for free is at [itrium.id](https://itrium.id).
 
@@ -57,7 +59,7 @@ and a log help most. Everything else we make for free is at [itrium.id](https://
 - [Releases](https://github.com/itriumid/gleaner/releases), with `Gleaner.zip` for any copy of
   the game
 - [Gleaner on itrium.id](https://itrium.id/mods/gleaner)
-- [Discord](https://discord.gg/ARpBjrD77C), the RimWorld Mods forums
+- [Itrium's Discord server](https://discord.gg/ARpBjrD77C), with forums for our mods
 - [Bug reports and ideas](https://github.com/itriumid/gleaner/issues)
 - [Roadmap](https://github.com/itriumid/gleaner/milestones)
 

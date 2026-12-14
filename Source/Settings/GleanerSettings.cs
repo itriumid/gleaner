@@ -14,6 +14,19 @@ namespace Itrium.Gleaner.Settings
         MeatYield,
     }
 
+    /// <summary>When a message is sent about a carcass.</summary>
+    public enum MessageWhen
+    {
+        /// <summary>When Gleaner allows a carcass the game forbade.</summary>
+        Allowed,
+
+        /// <summary>When Gleaner first looks at a carcass it covers.</summary>
+        FirstSeen,
+
+        /// <summary>When a listed carcass will rot within the urgent hours.</summary>
+        BecomesUrgent,
+    }
+
     /// <summary>
     /// Every setting, with its default. The game stores these in its own configuration folder,
     /// never in a save, so saves keep no trace of Gleaner.
@@ -59,6 +72,29 @@ namespace Itrium.Gleaner.Settings
         public bool highPriorityWhenUrgent = false;
         public bool criticalStyleWhenUrgent = false;
 
+        // Letters (off by default; the triggers start on once letters are on).
+        public bool letters = false;
+        public bool letterLargeCarcass = true;
+        public float letterMinimumBodySize = 3f;
+        public bool letterValuableParts = true;
+        public List<string> letterSpecies = new List<string>();
+        public bool letterEveryCarcassWithoutAlert = true;
+        public bool hideLetteredFromAlert = true;
+        public bool letterCauseOfDeath = true;
+        public bool removeLetterWhenGone = true;
+
+        // Messages (off by default).
+        public bool messages = false;
+        public MessageWhen messageWhen = MessageWhen.Allowed;
+        public bool messageSkipOurKills = true;
+        public bool messageKeepInHistory = false;
+
+        // Grouping, shared by messages and letters.
+        public int groupWithinHours = 1;
+
+        // Statistics.
+        public bool countLostToRot = false;
+
         /// <summary>A soft amber, close to the game's own warning tones.</summary>
         public static readonly Color DefaultUrgentColor = new Color(0.85f, 0.55f, 0.1f);
 
@@ -102,9 +138,29 @@ namespace Itrium.Gleaner.Settings
             Scribe_Values.Look(ref highPriorityWhenUrgent, "highPriorityWhenUrgent", defaults.highPriorityWhenUrgent);
             Scribe_Values.Look(ref criticalStyleWhenUrgent, "criticalStyleWhenUrgent", defaults.criticalStyleWhenUrgent);
 
+            Scribe_Values.Look(ref letters, "letters", defaults.letters);
+            Scribe_Values.Look(ref letterLargeCarcass, "letterLargeCarcass", defaults.letterLargeCarcass);
+            Scribe_Values.Look(ref letterMinimumBodySize, "letterMinimumBodySize", defaults.letterMinimumBodySize);
+            Scribe_Values.Look(ref letterValuableParts, "letterValuableParts", defaults.letterValuableParts);
+            Scribe_Collections.Look(ref letterSpecies, "letterSpecies", LookMode.Value);
+            Scribe_Values.Look(ref letterEveryCarcassWithoutAlert, "letterEveryCarcassWithoutAlert", defaults.letterEveryCarcassWithoutAlert);
+            Scribe_Values.Look(ref hideLetteredFromAlert, "hideLetteredFromAlert", defaults.hideLetteredFromAlert);
+            Scribe_Values.Look(ref letterCauseOfDeath, "letterCauseOfDeath", defaults.letterCauseOfDeath);
+            Scribe_Values.Look(ref removeLetterWhenGone, "removeLetterWhenGone", defaults.removeLetterWhenGone);
+
+            Scribe_Values.Look(ref messages, "messages", defaults.messages);
+            Scribe_Values.Look(ref messageWhen, "messageWhen", defaults.messageWhen);
+            Scribe_Values.Look(ref messageSkipOurKills, "messageSkipOurKills", defaults.messageSkipOurKills);
+            Scribe_Values.Look(ref messageKeepInHistory, "messageKeepInHistory", defaults.messageKeepInHistory);
+            Scribe_Values.Look(ref groupWithinHours, "groupWithinHours", defaults.groupWithinHours);
+            Scribe_Values.Look(ref countLostToRot, "countLostToRot", defaults.countLostToRot);
+
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 ignoredSpecies ??= new List<string>();
+                letterSpecies ??= new List<string>();
+                letterMinimumBodySize = Mathf.Clamp(letterMinimumBodySize, 0.1f, 10f);
+                groupWithinHours = Mathf.Clamp(groupWithinHours, 0, 24);
                 areaName ??= defaults.areaName;
                 hostileRadius = Mathf.Clamp(hostileRadius, 1, 50);
                 recheckEveryRareTicks = Mathf.Clamp(recheckEveryRareTicks, 1, 20);

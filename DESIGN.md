@@ -2,7 +2,7 @@
 
 Gleaner: Carcasses & Corpses, `itrium.gleaner`. Gleaning is gathering what was left behind in the field, which is what this mod does.
 
-Status: agreed on 2026-12-13. Detection is built; the rest follows in later changes.
+Status: agreed on 2026-12-13; 0.1.0 and 0.1.1 are released. The 0.2.0 features (messages, letters, the lost-to-rot count) were settled on 2026-12-14 and are built, not yet released.
 
 ## The problem
 
@@ -39,16 +39,16 @@ No class of ours is written into a save, so the mod can be added to or removed f
 
 ### Work done during play
 
-| Work                                                               | When                                                                                   | Cost                                        |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Add or remove a carcass from our list                              | A corpse appears or leaves the map                                                     | Tiny                                        |
-| Rare-tick visit (first decision, rechecks, caching time until rot) | The game's own rare tick of each corpse with our component; most visits return at once | Tiny                                        |
-| Filters                                                            | Once per new carcass, then on rechecks for waiting ones                                | Tiny to Moderate, depending on which are on |
-| Alert label and urgency                                            | Every 24 frames, when the game recalculates our alert; reads the cached list only      | Tiny                                        |
-| Alert tooltip                                                      | Only while the player hovers over the alert                                            | Tiny                                        |
-| Message and letter grouping                                        | One number comparison per tick, only while a group is pending                          | Tiny                                        |
+| Work                                                               | When                                                                                       | Cost                                        |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Add or remove a carcass from our list                              | A corpse appears or leaves the map                                                         | Tiny                                        |
+| Rare-tick visit (first decision, rechecks, caching time until rot) | The game's own rare tick of each corpse with our component; most visits return at once     | Tiny                                        |
+| Filters                                                            | Once per new carcass, then on rechecks for waiting ones                                    | Tiny to Moderate, depending on which are on |
+| Alert label and urgency                                            | Every 24 frames, when the game recalculates our alert; reads the cached list only          | Tiny                                        |
+| Alert tooltip                                                      | Only while the player hovers over the alert                                                | Tiny                                        |
+| Message and letter grouping                                        | One number comparison each time the game updates its alerts, only while a group is pending | Tiny                                        |
 
-There is no per-frame work and no timer of our own for deciding or rechecking: that work rides on the game's existing corpse tick. The message and letter grouping window is the only scheduled work we add, and it is idle unless a group is pending.
+There is no per-frame work and no timer of our own for deciding or rechecking: that work rides on the game's existing corpse tick. The message and letter grouping window can't ride on that tick, because allowed carcasses are often hauled away before the window closes and a group with no carcass left would never be sent. It rides on the game's alert update instead, which runs a few times a second during play, saves nothing, and is skipped only in a game's first 600 ticks and under the tutorial storyteller (a pending group waits until then). It is idle unless a group is pending.
 
 ## Features
 
@@ -161,32 +161,38 @@ A log of what the mod did, separate from the warning channels above.
 | Skip our own kills      | On                                                                    | Free |
 | Keep in the History tab | Off                                                                   | Free |
 
-Messages use the silent neutral type. Grouped, they read:
+Messages use the game's silent type (`SilentInput`): no sound, the plain look. The game has no silent event type; every event type plays a sound. We don't define a message type of our own either: a message kept in the History tab is saved with its type, so a type of ours would leave saves pointing at a missing type once Gleaner is removed. Grouped, they read:
 
 ```
-Allowed 12 carcasses.        (clicking cycles through them)
+Allowed 12 carcasses.        (clicking jumps to the first of them)
 Allowed a muffalo carcass.
 ```
 
+Clicking a message jumps to its first target only; the game gives a message no way to cycle. The alert is the way to visit every carcass.
+
 ### 6. Letters (off by default)
 
-Letters stay until dismissed, so they are for carcasses worth stopping for. Any one trigger is enough:
+Letters stay until dismissed, so they are for carcasses worth stopping for. Letters as a whole are off by default; once a player turns them on, the first two triggers start on. Any one trigger is enough:
 
-| Trigger                                                                                                                     | Default                   | Cost |
-| --------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ---- |
-| Large carcass, above a size threshold                                                                                       | On, threshold to be tuned | Free |
-| Valuable butcher products (thrumbo horn, elephant tusks), read from the animal's own definition, so modded animals work too | On                        | Tiny |
-| Our own species list                                                                                                        | Empty                     | Free |
+| Trigger                                                            | Default once letters are on   | Cost |
+| ------------------------------------------------------------------ | ----------------------------- | ---- |
+| Large carcass, at or above a body size                             | On, body size 3, configurable | Free |
+| A valuable body part when butchered (thrumbo horn, elephant tusks) | On                            | Tiny |
+| Our own species list                                               | Empty                         | Free |
+
+**Body size 3** is rhinoceros-sized and up: ten kinds across Core, the expansions and Vanilla Animals Expanded (rhinoceros, the elephants, thrumbos, megasloth, mastodon, giraffe, mega wolverine, anaconda). At 2.4 the herd animals join in (muffalo, cows, bison, horses: 18 kinds), so one dead herd would make letters routine; at 4 only six giants remain. Body size is the species' size times its life stage's factor, so a young animal is smaller: a juvenile thrumbo is 2 (4 × 0.5) and stays under 3, and only adults count as large. The threshold costs nothing: one comparison against a number the game already stores.
+
+**Valuable body parts** don't come from the animal's own definition but from its kind's life stage (`PawnKindDef.lifeStages[].butcherBodyPart`), which the game hands out when butchering, depending on the animal's age and sex, and only while that body part isn't missing (a thrumbo whose horn was shot off yields no horn). We read the same thing for the carcass's current age and sex, and check the part is still there. Today only four animals have one (elephant, thrumbo, mastodon, alpha thrumbo), all also above body size 3, so this trigger matters for other mods' smaller animals.
 
 Other letter settings:
 
-| Setting                                                                       | Default          | Cost                                                                                                     |
-| ----------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
-| Cause of death in the letter                                                  | On               | Small, only for carcasses that get a letter. Only if it can be done without patching; see open questions |
-| Remove the letter once the carcass is gone (hauled, butchered, eaten, rotted) | On               | Free: we already get that event                                                                          |
-| Group window                                                                  | Same as messages | Tiny                                                                                                     |
+| Setting                                                                                                                         | Default          | Cost                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| Cause of death in the letter                                                                                                    | On               | Small, only for carcasses that get a letter. Only if it can be done without patching; see open questions |
+| Remove the letter once the carcass is gone (hauled, butchered, eaten, rotted); a grouped letter once all its carcasses are gone | On               | Tiny: we already get that event, then look through the letter stack                                      |
+| Group window                                                                                                                    | Same as messages | Tiny                                                                                                     |
 
-Letters use the blue positive type, because free meat is good news.
+Letters use the blue positive type, because free meat is good news. They are the game's own letter class (`LetterMaker.MakeLetter`), never one of ours: the game saves letters, in the letter stack and in the History tab, by class name, so a class of ours would break clean removal. The link from a letter to its carcasses isn't saved either. To remove a letter, or to avoid sending a second one for the same carcass after loading, Gleaner looks through the game's letter stack (usually a handful of letters) for a positive letter pointing at that carcass; only when a carcass leaves the map or is first decided, and only with letters on.
 
 ```
 Thrumbo carcass
@@ -197,7 +203,9 @@ thrumbo horn.
 
 ### 7. Carcasses lost to rot (off by default)
 
-A count such as "Lost to rot this year: 3", in the alert tooltip. It measures the problem we care about and shows whether the settings work. We know it reliably, because we see a carcass on our list turn rotten. Cost: free, a counter. Open: keeping the count across saves would need a saved component, which breaks clean removal (see "How it works"); a count since the game was loaded needs none.
+A count in the alert tooltip: "Lost to rot since you loaded this game: 3". It measures the problem we care about and shows whether the settings work. We know it reliably, because we see a carcass on our list turn rotten. Cost: free, a counter. It starts again at every load, and the label says so.
+
+Decided on 2026-12-14 against keeping it across saves. Every way to do that breaks clean removal or tells the wrong story: a saved component or the game's own History tab graph (`HistoryAutoRecorderDef`) makes the game log an error ("Could not load reference") when a save is loaded without Gleaner, and a count kept in Gleaner's settings file would keep the newer number when an older save is loaded and wouldn't travel with the save.
 
 We considered "meat recovered" and dropped it: we can tell that a carcass left the map, not whether it was butchered, eaten or burned, so the number would be a guess without a patch. Waste is waste regardless of the amount.
 
@@ -299,6 +307,17 @@ We decompiled the relevant classes from the installed game to answer the open qu
 7. **A manhunter's state doesn't survive death.** The game places the corpse, then clears the dead pawn's mental state a moment later. So Gleaner records whether the pawn died hostile (hostile faction, or an aggressive mental state such as manhunting) as the corpse appears. That record isn't saved: after loading, a manhunter's carcass counts as a death the colony didn't cause, which the alert also covers by default.
 8. **A predator's forbid isn't the player's.** When a carcass that was allowed turns up forbidden, Gleaner first looks for a predator eating it. If one is, the carcass waits, and once the predator has gone it goes through the checks again. Only without a predator is the forbid taken as the player's, and then never undone. If the player forbids a carcass while a predator is eating it, Gleaner can't tell the difference and allows it again after the predator leaves.
 9. **Errors in other mods' creatures stay contained.** A carcass whose decision throws an error is logged once, with a request to report it with the mod list, and then left alone, so one unusual creature never fails every 250 ticks.
+
+## Checked for 0.2.0 (RimWorld 1.7.5028, 2026-12-14)
+
+Decompiled game code, and the game's definitions as loaded (after inheritance and every patch) with Core, Biotech, Ideology, Odyssey, Vanilla Expanded Framework, Vanilla Animals Expanded and its Endangered pack, exported with [RimSearcher](https://github.com/kearril/RimSearcher).
+
+10. **A message has one click target.** Clicking jumps to `lookTargets.TryGetPrimaryTarget()` (`Verse.Message`); nothing cycles. _Changed:_ grouped messages jump to their first carcass.
+11. **No silent event message type.** Every event `MessageTypeDef` plays a sound; `SilentInput` and `SituationResolved` don't. _Changed:_ messages use `SilentInput`.
+12. **Valuable parts come from the animal kind's life stage**, not `ThingDef.butcherProducts` (empty for every flesh animal but the hive queen). `Pawn.ButcherProducts` yields the life stage's `butcherBodyPart` per age and sex while the part isn't missing. _Changed:_ the letter trigger reads that.
+13. **Letters and History-tab entries are saved by class name, and graphs by definition name.** A missing definition logs "Could not load reference" on load (`ScribeExtractor.DefFromNode`). _Changed:_ letters use the game's own class; the lost-to-rot count isn't saved.
+14. **The alert update is a clock that saves nothing.** `AlertsReadout.AlertsReadoutUpdate` runs during play except in the first 600 ticks and when the storyteller disables alerts, which only the tutorial storyteller (Tutor) does. _Changed:_ message and letter grouping rides on it.
+15. **Body sizes across 169 flesh animals:** 57 at 1 or more, 31 at 2 or more, 18 at 2.4 or more, 10 at 3 or more, 6 at 4 or more. _Changed:_ the letter's size threshold defaults to 3.
 
 ## Not now, but noted
 
