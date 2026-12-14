@@ -94,6 +94,9 @@ design, settings and their costs are in `DESIGN.md`; read it before changing beh
   settings, mod list or log, and prints the results; run it after any change to behavior and add
   tests with new behavior. The owner's own game may be running meanwhile. With development mode
   on, the Debug actions menu has a Gleaner category for checking a running game by hand.
+  `scripts/test-devtools.sh` is an optional second path: DevTools tests (`Tests/DevTools`) from a
+  test-only mod, DevTools cloned into `.devtools/` at the commit pinned in the script. It never
+  replaces `test-in-game.sh`, and DevTools never goes into Gleaner's own build or release.
 - **Performance comes first.** No map scans, no per-frame work, no timers where a game event or
   the corpse's own rare tick will do. State what any new work costs.
 - **Harmony patches only where the game has no extension point,** and never on anything that runs
