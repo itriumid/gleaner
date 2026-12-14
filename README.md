@@ -87,6 +87,15 @@ scripts/test-in-game.sh
 A small game window opens on a quick test map, the tests run there, and the game quits and prints
 the results. The first run copies about 1 GB. They need the game, so they don't run in continuous integration.
 
+Some tests are also written for [DevTools](https://github.com/SmashPhil/DevTools), the in-game test
+framework other RimWorld modders use. They run from a separate test-only mod in the same game copy,
+in about ten seconds; DevTools never ships with Gleaner. Clone DevTools first (the commit is at the
+top of the script), then:
+
+```bash
+scripts/test-devtools.sh
+```
+
 To try it, link or copy this folder into the game's `Mods` folder and enable Gleaner in the mod
 list.
 
