@@ -71,7 +71,7 @@ if [ "$tag" != "--check" ]; then
   fi
 
   # Writes the whole item file: About.xml's name and description with the XML escapes undone,
-  # the links above Ludeon's notice, and every value escaped for Valve's file format.
+  # the links above Ludeon's notice, and every value in quotes for Valve's file format.
   python3 -I - "$work" "$id" "$tag" "$app_id" <<'PYTHON'
 import re
 import sys
@@ -90,8 +90,13 @@ notes = open(f"{work}/notes.txt", encoding="utf-8").read().strip()
 # Release notes are Markdown; Steam's change notes use its own tags, so bold is carried over.
 notes = re.sub(r"\*\*(.+?)\*\*", r"[b]\1[/b]", notes)
 note = f"Gleaner {tag}\n\n{notes}"
-def escape(text):
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+def quoted(text):
+    # steamcmd reads this file without escape sequences: a backslash stays a backslash, and a
+    # straight double quote ends the value, so everything after it is lost (Steam then logs
+    # "key name too long" and drops the rest of the file). Paired quotes become curly ones,
+    # which read the same on the Workshop page; any other straight quote becomes a closing one.
+    text = re.sub(r'"([^"\n]*)"', "\u201c\\1\u201d", text).replace('"', "\u201d")
+    return '"' + text + '"'
 fields = {
     "appid": app,
     "publishedfileid": item,
@@ -104,7 +109,7 @@ fields = {
 with open(f"{work}/item.vdf", "w", encoding="utf-8") as out:
     out.write('"workshopitem"\n{\n')
     for key, value in fields.items():
-        out.write(f"\t{escape(key)} {escape(value)}\n")
+        out.write(f"\t{quoted(key)} {quoted(value)}\n")
     out.write("}\n")
 PYTHON
   commands=(+workshop_build_item "$work/item.vdf")
@@ -121,7 +126,12 @@ set -e
 if [ "$status" -ne 0 ] || ! grep -q 'Logging in using cached credentials' "$work/steamcmd.log" \
   || grep -qiE 'FAILED|ERROR|Login Failure|Steam Guard|password:' "$work/steamcmd.log"; then
   echo >&2
-  echo "That didn't work. If the log shows a login problem, run scripts/steam-login.sh for a fresh login, then try again." >&2
+  if grep -q 'key name too long' "$work/steamcmd.log"; then
+    # steamcmd still reports success, but it read the item file wrongly and dropped what follows.
+    echo "Steam misread the item file: the Workshop page may now have a cut-off description and an empty change note. Fix the item file this script writes, then upload again." >&2
+  else
+    echo "That didn't work. If the log shows a login problem, run scripts/steam-login.sh for a fresh login, then try again." >&2
+  fi
   exit 1
 fi
 if [ "$tag" = "--check" ]; then
