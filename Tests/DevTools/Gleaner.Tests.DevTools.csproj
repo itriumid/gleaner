@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Gleaner's tests on SmashPhil's DevTools test framework: a separate mod that is never published.
+    DevTools is built from source in .devtools/ by scripts/test-devtools.sh and copied in here, so
+    this mod hosts both. Gleaner itself never references DevTools.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Gleaner.Tests.DevTools</AssemblyName>
+    <RootNamespace>Itrium.Gleaner.Tests.DevTools</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>1.7/Assemblies/</OutputPath>
+    <DevToolsAssembly>$(MSBuildThisFileDirectory)../../.devtools/out/DevTools.dll</DevToolsAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5028" PrivateAssets="all" ExcludeAssets="runtime" />
+    <!-- The game loads Gleaner from its own mod folder, so it isn't copied here. -->
+    <ProjectReference Include="../../Source/Gleaner.csproj" Private="false" />
+    <!-- Copied next to the tests: this mod is DevTools' host for the test run. -->
+    <Reference Include="DevTools">
+      <HintPath>$(DevToolsAssembly)</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

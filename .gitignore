@@ -14,6 +14,12 @@ UnityStubs.dll
 Tests/InGame/bin/
 Tests/InGame/obj/
 Tests/InGame/1.7/
+Tests/DevTools/bin/
+Tests/DevTools/obj/
+Tests/DevTools/1.7/
 .test-data/
 .test-game/
 .impeccable/mocks/
+
+# DevTools for scripts/test-devtools.sh: a local clone, built from source, never committed.
+.devtools/
