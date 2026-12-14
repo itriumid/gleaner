@@ -84,8 +84,15 @@ namespace Itrium.Gleaner.Detection
         /// </summary>
         public bool Lettered => Letter != null && Find.LetterStack.LettersListForReading.Contains(Letter);
 
-        /// <summary>Gleaner covers it: decided, and of a kind, species and size the settings include.</summary>
-        public bool Covered => FirstVisitDone && !broken && Status != CarcassStatus.New && Status != CarcassStatus.NotOurs;
+        /// <summary>
+        /// The last completed judgment found it of a kind, species and size the settings include.
+        /// Kept while <see cref="Reconsider"/> waits for the next rare tick, so a carcass that rots
+        /// in between still counts as lost.
+        /// </summary>
+        private bool coveredWhenJudged;
+
+        /// <summary>Gleaner covers it, as last judged.</summary>
+        public bool Covered => coveredWhenJudged && !broken;
 
         /// <summary>
         /// False until the corpse's first rare tick. The game places a new corpse before it forbids
@@ -266,6 +273,14 @@ namespace Itrium.Gleaner.Detection
                 Status = savedStatus;
                 savedMeantToBeAllowed = false;
                 savedStatus = CarcassStatus.New;
+
+                // Only covered carcasses are saved with a status of their own.
+                coveredWhenJudged = Status != CarcassStatus.New;
+                if (PresentAtLoad)
+                {
+                    // Relinks a letter sent before saving, whatever the status it was saved with.
+                    NotificationCenter.ConsiderLetter(this, settings);
+                }
             }
 
             if (Status == CarcassStatus.New)
@@ -273,9 +288,11 @@ namespace Itrium.Gleaner.Detection
                 if (!CarcassFilters.IsOurs(corpse, Kind, settings))
                 {
                     Status = CarcassStatus.NotOurs;
+                    coveredWhenJudged = false;
                     return;
                 }
 
+                coveredWhenJudged = true;
                 Decide(corpse, settings);
                 NotificationCenter.Notify(this, MessageWhen.FirstSeen, settings);
                 NotificationCenter.ConsiderLetter(this, settings);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Itrium.Gleaner.Alerts;
+using Itrium.Gleaner.Decision;
 using Itrium.Gleaner.Detection;
 using Itrium.Gleaner.Notifications;
 using Itrium.Gleaner.Settings;
@@ -29,6 +30,12 @@ namespace Itrium.Gleaner.Tests.InGame
             new TestCase("The cause of death names the creature or the condition", CauseOfDeath),
             new TestCase("With the alert off, every covered carcass gets a letter", LettersWithoutAlert),
             new TestCase("Carcasses lost to rot are counted, shown in the alert, and the count starts again on loading", LostToRot),
+            new TestCase("A carcass hauled before its message is sent still gets its message", HauledKeepsItsMessage),
+            new TestCase("With a group window of 0, each message is sent at once", ZeroWindowSendsAtOnce),
+            new TestCase("Changing when messages are sent sends the waiting group with its own wording", MomentChangeSendsTheGroup),
+            new TestCase("Turning messages or letters off drops what was waiting", TurnedOffDropsTheGroup),
+            new TestCase("A carcass that rots while waiting to be reconsidered still counts as lost", RotWhileReconsidered),
+            new TestCase("After loading, a lettered carcass saved as forbidden by the player keeps its letter link", LetterLinkSurvivesLoading),
         };
 
         private static IEnumerable<int> GroupedMessage(TestContext test)
@@ -285,6 +292,130 @@ namespace Itrium.Gleaner.Tests.InGame
             yield return TestSession.Reload;
 
             test.Check(NotificationCenter.LostToRot == 0, $"the count starts again after loading (was {NotificationCenter.LostToRot})");
+        }
+
+        private static IEnumerable<int> HauledKeepsItsMessage(TestContext test)
+        {
+            test.Settings.messages = true;
+            Corpse corpse = test.KillReachable("Muffalo");
+            TestContext.ComponentOf(corpse).Visit(test.Settings);
+            test.Check(NotificationCenter.PendingMessages == 1, "the allowed carcass waits in its group");
+            corpse.DeSpawn();
+            test.Check(NotificationCenter.PendingMessages == 1, "still in its group after leaving the map");
+
+            List<Message> sent = Sent(() => NotificationCenter.SendPending(test.Settings));
+            test.Check(sent.Count == 1 && sent[0].text == "Allowed a muffalo carcass.", $"its message is sent ({string.Join(" | ", sent.Select(message => message.text))})");
+            corpse.Destroy();
+            yield break;
+        }
+
+        private static IEnumerable<int> ZeroWindowSendsAtOnce(TestContext test)
+        {
+            test.Settings.messages = true;
+            test.Settings.groupWithinHours = 0;
+            Corpse first = test.KillReachable("Muffalo");
+            Corpse second = test.KillReachable("Muffalo");
+            List<Message> sent = Sent(() =>
+            {
+                TestContext.ComponentOf(first).Visit(test.Settings);
+                TestContext.ComponentOf(second).Visit(test.Settings);
+            });
+
+            test.Check(NotificationCenter.PendingMessages == 0, "nothing waits");
+            test.Check(sent.Count == 2, $"one message each (was {sent.Count})");
+            CleanAll(first, second);
+            yield break;
+        }
+
+        private static IEnumerable<int> MomentChangeSendsTheGroup(TestContext test)
+        {
+            test.Settings.messages = true;
+            Corpse allowed = test.KillReachable("Muffalo");
+            TestContext.ComponentOf(allowed).Visit(test.Settings);
+            test.Check(NotificationCenter.PendingMessages == 1, "an allowed carcass waits");
+
+            test.Settings.messageWhen = MessageWhen.FirstSeen;
+            test.Settings.autoAllow = false;
+            Corpse seen = test.KillReachable("Muffalo");
+            List<Message> sent = Sent(() => TestContext.ComponentOf(seen).Visit(test.Settings));
+            test.Check(sent.Count == 1 && sent[0].text == "Allowed a muffalo carcass.", $"the waiting group goes with its own wording ({string.Join(" | ", sent.Select(message => message.text))})");
+            test.Check(NotificationCenter.PendingMessages == 1, "the new carcass starts a group of its own");
+
+            sent = Sent(() => NotificationCenter.SendPending(test.Settings));
+            test.Check(sent.Count == 1 && sent[0].text == "Found a muffalo carcass.", $"which says what happened to it ({string.Join(" | ", sent.Select(message => message.text))})");
+            CleanAll(allowed, seen);
+            yield break;
+        }
+
+        private static IEnumerable<int> TurnedOffDropsTheGroup(TestContext test)
+        {
+            test.Settings.messages = true;
+            test.Settings.letters = true;
+            Corpse thrumbo = KillAdult(test, "Thrumbo");
+            TestContext.ComponentOf(thrumbo).Visit(test.Settings);
+            test.Check(NotificationCenter.PendingMessages == 1 && NotificationCenter.PendingLetters == 1, "a message and a letter wait");
+
+            test.Settings.messages = false;
+            test.Settings.letters = false;
+            List<Message> sent = Sent(() => NotificationCenter.Update(test.Settings));
+            test.Check(NotificationCenter.PendingMessages == 0 && NotificationCenter.PendingLetters == 0, "both are dropped");
+            test.Check(sent.Count == 0, "no message is sent");
+            test.Check(NotificationCenter.FindLetter(thrumbo) == null, "no letter is sent");
+            Clean(thrumbo);
+            yield break;
+        }
+
+        private static IEnumerable<int> RotWhileReconsidered(TestContext test)
+        {
+            int before = NotificationCenter.LostToRot;
+            Corpse corpse = test.KillReachable("Muffalo");
+            CarcassComponent component = TestContext.ComponentOf(corpse);
+            component.Visit(test.Settings);
+            component.Reconsider();
+            CompRottable rottable = corpse.GetComp<CompRottable>();
+            rottable.RotProgress = rottable.PropsRot.TicksToRotStart + 1;
+            component.CompTickRare();
+            test.Check(NotificationCenter.LostToRot == before + 1, $"counted as lost (was {NotificationCenter.LostToRot - before})");
+            Clean(corpse);
+            yield break;
+        }
+
+        private static IEnumerable<int> LetterLinkSurvivesLoading(TestContext test)
+        {
+            test.Settings.letters = true;
+            test.Settings.recheckEveryRareTicks = 1;
+            Corpse thrumbo = KillAdult(test, "Thrumbo");
+            CarcassComponent component = TestContext.ComponentOf(thrumbo);
+            component.Visit(test.Settings);
+            NotificationCenter.SendPending(test.Settings);
+            thrumbo.SetForbidden(true, warnOnFail: false);
+            component.Visit(test.Settings);
+            test.Check(component.Status == CarcassStatus.ForbiddenByPlayer, $"forbidden by the player before saving (was {component.Status})");
+            test.Check(component.Letter != null, "lettered before saving");
+            string id = thrumbo.ThingID;
+
+            yield return TestSession.Reload;
+            yield return TestContext.OneRareTick * 2;
+
+            Corpse loaded = test.Map.listerThings.ThingsInGroup(ThingRequestGroup.Corpse).OfType<Corpse>().FirstOrDefault(corpse => corpse.ThingID == id);
+            test.Check(loaded != null, "the thrumbo is on the map after loading");
+            if (loaded == null)
+            {
+                yield break;
+            }
+
+            Letter letter = TestContext.ComponentOf(loaded).Letter;
+            test.Check(letter != null && Find.LetterStack.LettersListForReading.Contains(letter), "linked to its letter again");
+            loaded.Destroy();
+            test.Check(letter == null || !Find.LetterStack.LettersListForReading.Contains(letter), "the letter goes with the carcass");
+        }
+
+        /// <summary>The messages <paramref name="action"/> sends.</summary>
+        private static List<Message> Sent(System.Action action)
+        {
+            HashSet<Message> before = new HashSet<Message>(LiveMessages());
+            action();
+            return LiveMessages().Where(message => !before.Contains(message)).ToList();
         }
 
         /// <summary>An adult of the kind, killed outside the home area where a colonist can walk.</summary>

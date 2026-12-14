@@ -39,6 +39,12 @@ namespace Itrium.Gleaner.Notifications
         /// <summary>Which message the pending group is, fixed when its first carcass joins.</summary>
         private static MessageWhen pendingMessageKind;
 
+        /// <summary>
+        /// "a muffalo carcass" for the group's first carcass, taken when it joins: a carcass hauled
+        /// or butchered before the group is sent still counts, but may no longer say what it was.
+        /// </summary>
+        private static string firstMessageCarcass;
+
         /// <summary>Carcasses that turned rotten while Gleaner covered them, since this game was loaded.</summary>
         public static int LostToRot
         {
@@ -69,14 +75,26 @@ namespace Itrium.Gleaner.Notifications
             }
 
             StartWithGame();
+            if (pendingMessages.Count > 0 && pendingMessageKind != moment)
+            {
+                // The moment changed in the settings while a group waited: its wording fits only
+                // the old moment, so it goes now.
+                SendMessage(settings);
+            }
+
             carcass.MessageSent = true;
             if (pendingMessages.Count == 0)
             {
                 messageGroupStarted = Find.TickManager.TicksGame;
                 pendingMessageKind = moment;
+                firstMessageCarcass = ACarcass(carcass);
             }
 
             pendingMessages.Add(carcass);
+            if (settings.groupWithinHours == 0)
+            {
+                SendMessage(settings);
+            }
         }
 
         /// <summary>Called by a carcass on its first decision as one Gleaner covers.</summary>
@@ -107,6 +125,10 @@ namespace Itrium.Gleaner.Notifications
             }
 
             pendingLetters.Add(carcass);
+            if (settings.groupWithinHours == 0)
+            {
+                SendLetter(settings);
+            }
         }
 
         /// <summary>
@@ -115,8 +137,9 @@ namespace Itrium.Gleaner.Notifications
         /// </summary>
         public static void Gone(CarcassComponent carcass, bool rotted, GleanerSettings settings)
         {
+            // A message reports what Gleaner did, which stays true after the carcass is gone, so it
+            // stays in its group. A letter asks the player to fetch it, which no longer applies.
             StartWithGame();
-            pendingMessages.Remove(carcass);
             pendingLetters.Remove(carcass);
             if (rotted && carcass.Covered)
             {
@@ -141,6 +164,7 @@ namespace Itrium.Gleaner.Notifications
             }
 
             StartWithGame();
+            DropTurnedOff(settings);
             int now = Find.TickManager.TicksGame;
             int window = settings.groupWithinHours * TicksPerHour;
             if (pendingMessages.Count > 0 && now - messageGroupStarted >= window)
@@ -158,6 +182,7 @@ namespace Itrium.Gleaner.Notifications
         public static void SendPending(GleanerSettings settings)
         {
             StartWithGame();
+            DropTurnedOff(settings);
             if (pendingMessages.Count > 0)
             {
                 SendMessage(settings);
@@ -166,6 +191,20 @@ namespace Itrium.Gleaner.Notifications
             if (pendingLetters.Count > 0)
             {
                 SendLetter(settings);
+            }
+        }
+
+        /// <summary>A group whose channel was turned off while it waited is dropped, not sent.</summary>
+        private static void DropTurnedOff(GleanerSettings settings)
+        {
+            if (!settings.messages)
+            {
+                pendingMessages.Clear();
+            }
+
+            if (!settings.letters)
+            {
+                pendingLetters.Clear();
             }
         }
 
@@ -228,7 +267,7 @@ namespace Itrium.Gleaner.Notifications
             List<GlobalTargetInfo> targets = StillThere(pendingMessages);
             string kind = "Gleaner.Message." + pendingMessageKind;
             string text = pendingMessages.Count == 1
-                ? (kind + ".One").Translate(ACarcass(pendingMessages[0]).Named("CARCASS"))
+                ? (kind + ".One").Translate(firstMessageCarcass.Named("CARCASS"))
                 : (kind + ".Many").Translate(pendingMessages.Count.Named("COUNT"));
             text = text.CapitalizeFirst();
             pendingMessages.Clear();
