@@ -5,8 +5,9 @@ edge of the map, a hunter gets drafted before hauling the kill, a manhunter pack
 bodies behind. Gleaner notices for you.
 
 Gleaner allows the carcasses the game forbids once it is safe to fetch them, and a standing alert
-lists the ones about to rot, soonest first, with the reason nobody is dealing with each. Every
-setting says what it does and what it costs. [`DESIGN.md`](DESIGN.md) describes all of it.
+lists the ones about to rot, soonest first, with the reason nobody is dealing with each. Messages,
+letters for carcasses worth a detour and a count of carcasses lost to rot are there too, all off
+by default. Every setting says what it does and what it costs. [`DESIGN.md`](DESIGN.md) describes all of it.
 
 - RimWorld 1.7 and later only, with [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077).
 - Load order doesn't matter beyond loading after Harmony, which the game sorts itself. Gleaner's one

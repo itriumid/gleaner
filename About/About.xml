@@ -3,7 +3,7 @@
 	<name>Gleaner: Carcasses &amp; Corpses</name>
 	<author>Itrium</author>
 	<packageId>itrium.gleaner</packageId>
-	<modVersion>0.1.1</modVersion>
+	<modVersion>0.2.0</modVersion>
 	<url>https://github.com/itriumid/gleaner</url>
 	<supportedVersions>
 		<li>1.7</li>
@@ -23,12 +23,13 @@
 
 - Allows what the game forbids, once it's safe: within about 4 seconds, when the ground is explored, no hostiles are near, a colonist can reach it, and no predator is still eating.
 - An alert before carcasses rot: every one that will rot before anyone uses it, soonest first, with the time left and why it's waiting. Click it to jump to the most urgent.
+- Optional messages and letters, off by default: a quiet message when carcasses are allowed, and a letter for the ones worth a detour, such as a thrumbo with its horn. Optionally, a count of carcasses lost to rot.
 - You decide what counts: wild animals by default; your own animals, insects, humanlikes and other creatures each have a switch, with a minimum size and species to ignore.
 - Every setting explains itself: what it does, when it runs, what it costs, and what happens when it's off.
 
 Performance first: about a quarter of a microsecond per carcass, and no map scans. Requires Harmony, for one patch that runs while the game loads and never during play. Nothing in your saves needs Gleaner, so it can be added to or removed from a running game.
 
-Free and open source (MIT). Next, in 0.2.0: optional messages, letters and a count of carcasses lost to rot (https://github.com/itriumid/gleaner/milestones).
+Free and open source (MIT). Roadmap: https://github.com/itriumid/gleaner/milestones
 
 Bugs, ideas and compatibility questions: Itrium's own Discord server, https://discord.gg/ARpBjrD77C (answer "I play RimWorld with your mods" when you join to see our mod forums, then tag your post Gleaner), or https://github.com/itriumid/gleaner/issues
 
