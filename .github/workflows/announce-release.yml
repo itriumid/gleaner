@@ -1,16 +1,16 @@
 name: Announce release
 
-# Publishing a release posts it on Itrium's Discord server, in #updates (every free thing we
-# make) and #mod-updates (our RimWorld mods): the notes, the
-# release's zip, and the Steam Workshop page once the mod has one. It notifies nobody. The message is built by
-# scripts/announce_release.py.
+# Publishing a release posts it on Itrium's Discord server, in #mod-updates (our RimWorld mods,
+# where the roadmap goes too): the notes, the release's zip, and the Steam Workshop page. Only
+# there: #updates, for everything else Itrium makes for free, would show the same post twice to
+# anyone who follows both, and members who don't play RimWorld don't need it. It notifies nobody.
+# The message is built by scripts/announce_release.py.
 #
 # Run it manually (Actions → Announce release → Run workflow) with a tag to post a release
 # again, for example after the first run failed.
 #
-# The DISCORD_RELEASES_WEBHOOK and DISCORD_MOD_UPDATES_WEBHOOK secrets hold the webhook addresses
-# of #updates and #mod-updates. Set them with the Discord portal's github-secret command, which
-# hands each address to gh without showing it.
+# The DISCORD_MOD_UPDATES_WEBHOOK secret holds the webhook address of #mod-updates. Set it with
+# the Discord portal's github-secret command, which hands the address to gh without showing it.
 on:
   release:
     types: [published]
@@ -20,12 +20,6 @@ on:
         description: 'Tag of the release to post, such as v0.1.0'
         required: true
         type: string
-      channel:
-        description: 'Where to post: both, or one channel to retry after the other already has it'
-        required: true
-        default: both
-        type: choice
-        options: [both, updates, mod-updates]
 
 # Any `permissions:` block replaces the default token scopes, so grant per job.
 permissions: {}
@@ -55,7 +49,5 @@ jobs:
           fi
       - name: Post it on Discord
         env:
-          DISCORD_RELEASES_WEBHOOK: ${{ secrets.DISCORD_RELEASES_WEBHOOK }}
           DISCORD_MOD_UPDATES_WEBHOOK: ${{ secrets.DISCORD_MOD_UPDATES_WEBHOOK }}
-          CHANNEL: ${{ inputs.channel || 'both' }}
-        run: python3 scripts/announce_release.py "$RUNNER_TEMP/release.json" --channel "$CHANNEL"
+        run: python3 scripts/announce_release.py "$RUNNER_TEMP/release.json"

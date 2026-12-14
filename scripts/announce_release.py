@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""Posts a published release to Itrium's Discord server, in #updates and #mod-updates.
+"""Posts a published release to Itrium's Discord server, in #mod-updates.
 
     python3 scripts/announce_release.py <release.json> [--dry-run]
 
 <release.json> is a GitHub release object: the event payload's `release` in a workflow, or
-`gh api repos/itriumid/gleaner/releases/tags/<tag>` by hand. The webhook addresses come from
-the DISCORD_RELEASES_WEBHOOK (#updates, every free thing Itrium makes) and
-DISCORD_MOD_UPDATES_WEBHOOK (#mod-updates, Itrium's RimWorld mods) environment variables and
-are never printed. With --dry-run, the
-message is printed instead of sent. Standard library only.
+`gh api repos/itriumid/gleaner/releases/tags/<tag>` by hand. The webhook address comes from
+the DISCORD_MOD_UPDATES_WEBHOOK environment variable (#mod-updates, Itrium's RimWorld mods)
+and is never printed. With --dry-run, the message is printed instead of sent. Standard library
+only.
 
 It notifies nobody: the post is news, not a call to test. Run it from the repository's root:
 the Steam Workshop link comes from About/PublishedFileId.txt, once the mod has one.
@@ -118,16 +117,14 @@ def send(payload, webhook):
         sys.exit(f"Discord refused the announcement ({error.code}): {error.read().decode(errors='replace')[:500]}")
 
 
-# Each channel and the environment variable holding its webhook address.
-CHANNELS = {"updates": "DISCORD_RELEASES_WEBHOOK", "mod-updates": "DISCORD_MOD_UPDATES_WEBHOOK"}
+# The environment variable holding #mod-updates' webhook address.
+WEBHOOK = "DISCORD_MOD_UPDATES_WEBHOOK"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("release", help="a GitHub release object, as JSON")
     parser.add_argument("--dry-run", action="store_true", help="print the message instead of sending it")
-    parser.add_argument("--channel", choices=sorted(CHANNELS) + ["both"], default="both",
-                        help="where to post; one channel only to retry after the other already has it")
     arguments = parser.parse_args()
     with open(arguments.release) as file:
         release = json.load(file)
@@ -137,14 +134,11 @@ def main():
     if arguments.dry_run:
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return
-    channels = sorted(CHANNELS) if arguments.channel == "both" else [arguments.channel]
-    missing = [CHANNELS[channel] for channel in channels if not os.environ.get(CHANNELS[channel])]
-    if missing:
-        sys.exit(f"{' and '.join(missing)} must be set. See the comment at the top of the workflow.")
-    for channel in channels:
-        # Posted one at a time and reported as it goes, so a failure says which channel to retry.
-        send(payload, os.environ[CHANNELS[channel]])
-        print(f"Announced {payload['embeds'][0]['title']} in #{channel}.")
+    webhook = os.environ.get(WEBHOOK)
+    if not webhook:
+        sys.exit(f"{WEBHOOK} must be set. See the comment at the top of the workflow.")
+    send(payload, webhook)
+    print(f"Announced {payload['embeds'][0]['title']} in #mod-updates.")
 
 
 if __name__ == "__main__":
